@@ -99,7 +99,7 @@ try {
 $mode = if ($args.Count -gt 0) { "$($args[0])".ToLower() } else { '' }
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor 12288 } catch { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 }
-$Host.UI.RawUI.WindowTitle = 'YKYC NESTA'
+$Host.UI.RawUI.WindowTitle = 'YKYC NESTA: Legacy'
 try { $Host.UI.RawUI.BackgroundColor = 'Black'; $Host.UI.RawUI.ForegroundColor = 'Green'; Clear-Host } catch {}
 try { $Host.UI.RawUI.BufferSize = New-Object Management.Automation.Host.Size(100, 3000) } catch {}
 

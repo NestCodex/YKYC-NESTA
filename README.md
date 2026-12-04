@@ -1,8 +1,16 @@
-# YKYC NESTA
+# YKYC NESTA: Legacy
 
 A Windows script that checks your internet connection, fixes the most common network problems and can undo all of its changes.
 
 Run it when the connection is slow, sites don't open, games lag or voice chat cuts out.
+
+## Versions
+
+This branch (`main`) is the Legacy version. The intro and the console output use an old-school green terminal style.
+
+- `main`: Legacy, green phosphor style (tag `legacy-v1`)
+- `new`: standard version, colour intro and output (tag `new-v1`)
+
 
 ## What it checks and fixes
 

@@ -100,6 +100,7 @@ $mode = if ($args.Count -gt 0) { "$($args[0])".ToLower() } else { '' }
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor 12288 } catch { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 }
 $Host.UI.RawUI.WindowTitle = 'YKYC NESTA'
+try { $Host.UI.RawUI.BackgroundColor = 'Black'; $Host.UI.RawUI.ForegroundColor = 'Green'; Clear-Host } catch {}
 try { $Host.UI.RawUI.BufferSize = New-Object Management.Automation.Host.Size(100, 3000) } catch {}
 
 $desk   = [Environment]::GetFolderPath('Desktop')
@@ -150,21 +151,21 @@ function Badge($label, $fg, $bg, $m, $mc) {
     Write-Host " $m" -ForegroundColor $mc
     Add-Content -Path $log -Value "[$label] $m" -Encoding UTF8
 }
-function Ok($m)   { Say '+' 'Green'  $m 'White' }
+function Ok($m)   { Say '+' 'Green'  $m 'Green' }
 function Warn($m) { Say '!' 'Yellow' $m 'Yellow' }
 function Bad($m)  { Say 'x' 'Red'    $m 'Red' }
-function Info($m) { Say '>' 'Cyan'   $m 'Gray' }
+function Info($m) { Say '>' 'Green'   $m 'DarkGreen' }
 
 function Pass($m)    { $global:checks++; $global:stepPass++; Add-Content -Path $log -Value "[+] $m" -Encoding UTF8 }
-function StepSummary { if ($global:stepPass -gt 0) { Write-Host ('   ● в норме: {0}' -f $global:stepPass) -ForegroundColor DarkGray }; $global:stepPass = 0 }
+function StepSummary { if ($global:stepPass -gt 0) { Write-Host ('   ● в норме: {0}' -f $global:stepPass) -ForegroundColor DarkGreen }; $global:stepPass = 0 }
 function Problem($m) { $global:checks++; $global:found++; $global:lastProblem = $m; Badge 'ПРОБЛЕМА' 'Black' 'Yellow' $m 'Yellow' }
 function Fixed($m)   { $global:fixed++; [void]$global:fixLog.Add(@($global:lastProblem, $m)); Badge 'ИСПРАВЛЕНО' 'Black' 'Green' $m 'Green' }
-function FixFail($m) { Badge 'НЕ УДАЛОСЬ' 'White' 'Red' $m 'Red' }
-function Opt($m)     { $global:opts++; Badge 'ОПТИМИЗАЦИЯ' 'White' 'DarkCyan' $m 'Cyan' }
+function FixFail($m) { Badge 'НЕ УДАЛОСЬ' 'Green' 'Red' $m 'Red' }
+function Opt($m)     { $global:opts++; Badge 'ОПТИМИЗАЦИЯ' 'Green' 'DarkGreen' $m 'Green' }
 function Advice($prob, $tip) {
     $global:checks++; $global:found++
     Badge 'ПРОБЛЕМА' 'Black' 'Yellow' $prob 'Yellow'
-    Badge 'СОВЕТ' 'Black' 'Cyan' $tip 'Gray'
+    Badge 'СОВЕТ' 'Black' 'Green' $tip 'DarkGreen'
     [void]$global:manual.Add(@($prob, $tip))
 }
 
@@ -432,9 +433,9 @@ function RollbackFrom($mark) {
     foreach ($k in $keep) { [void]$global:undo.Add($k) }
     try { ConvertTo-Json -InputObject @($global:undo) -Depth 6 | Set-Content -Path $undoFile -Encoding UTF8 } catch {}
 }
-function BoxTop($c = 'DarkCyan') { Write-Host ('  ╔' + ('═' * 84) + '╗') -ForegroundColor $c }
-function BoxBot($c = 'DarkCyan') { Write-Host ('  ╚' + ('═' * 84) + '╝') -ForegroundColor $c }
-function BoxRow($text, $tc = 'White', $c = 'DarkCyan') {
+function BoxTop($c = 'DarkGreen') { Write-Host ('  ╔' + ('═' * 84) + '╗') -ForegroundColor $c }
+function BoxBot($c = 'DarkGreen') { Write-Host ('  ╚' + ('═' * 84) + '╝') -ForegroundColor $c }
+function BoxRow($text, $tc = 'Green', $c = 'DarkGreen') {
     $text = "$text"
     if ($text.Length -gt 82) { $text = $text.Substring(0, 81) + '…' }
     Write-Host '  ║' -ForegroundColor $c -NoNewline
@@ -442,7 +443,7 @@ function BoxRow($text, $tc = 'White', $c = 'DarkCyan') {
     Write-Host '║' -ForegroundColor $c
     Add-Content -Path $log -Value $text -Encoding UTF8
 }
-function BoxText($text, $tc = 'White', $c = 'DarkCyan') {
+function BoxText($text, $tc = 'Green', $c = 'DarkGreen') {
     $w = 80
     $text = "$text"
     while ($text.Length -gt $w) {
@@ -457,15 +458,15 @@ function Bar($v, $len = 20) {
     $f = [int]([math]::Max(0, [math]::Min(100, $v)) * $len / 100)
     return (('█' * $f) + ('░' * ($len - $f)))
 }
-function BarCol($p) { if ($p -lt 34) { 'Magenta' } elseif ($p -lt 67) { 'Cyan' } else { 'Green' } }
+function BarCol($p) { if ($p -lt 34) { 'Green' } elseif ($p -lt 67) { 'Green' } else { 'Green' } }
 function HealthCol($p) { if ($p -lt 50) { 'Red' } elseif ($p -lt 80) { 'Yellow' } else { 'Green' } }
 function BarW($v, $len, $col) {
     $f = [int]([math]::Max(0, [math]::Min(100, $v)) * $len / 100)
     Write-Host ('█' * $f) -ForegroundColor $col -NoNewline
-    Write-Host ('░' * ($len - $f)) -ForegroundColor DarkGray -NoNewline
+    Write-Host ('░' * ($len - $f)) -ForegroundColor DarkGreen -NoNewline
 }
 # Строка рамки из разноцветных кусочков: @(@('текст','Цвет'[,'ЦветФона']), ...)
-function BoxMulti($segs, $c = 'DarkCyan') {
+function BoxMulti($segs, $c = 'DarkGreen') {
     Write-Host '  ║' -ForegroundColor $c -NoNewline
     Write-Host ' ' -NoNewline
     $len = 1; $plain = ''
@@ -480,8 +481,8 @@ function BoxMulti($segs, $c = 'DarkCyan') {
     Write-Host '║' -ForegroundColor $c
     Add-Content -Path $log -Value $plain -Encoding UTF8
 }
-function BoxSection($title, $c = 'DarkCyan') {
-    BoxMulti @(@('♦ ', 'Magenta'), @($title, 'White')) $c
+function BoxSection($title, $c = 'DarkGreen') {
+    BoxMulti @(@('♦ ', 'Green'), @($title, 'Green')) $c
 }
 # Строка «было → стало» с подсветкой улучшения/ухудшения
 function MRow($label, $b, $a, $unit, $lowerBetter, $c) {
@@ -489,17 +490,17 @@ function MRow($label, $b, $a, $unit, $lowerBetter, $c) {
     $ub = $unit; $ua = $unit
     if ("$b" -eq '-1' -or "$b" -eq '') { $b = 'н/д'; $ub = '' }
     if ("$a" -eq '-1' -or "$a" -eq '') { $a = 'н/д'; $ua = '' }
-    $col = if ($a -eq 'н/д') { 'DarkGray' } else { 'White' }; $mark = ''
+    $col = if ($a -eq 'н/д') { 'DarkGreen' } else { 'Green' }; $mark = ''
     $nst = [Globalization.NumberStyles]::Float; $nci = [Globalization.CultureInfo]::InvariantCulture   # в русской локали "93.4" без этого не разбирается
     if ([double]::TryParse("$b", $nst, $nci, [ref]$nb) -and [double]::TryParse("$a", $nst, $nci, [ref]$na) -and $nb -ne $na) {
         $better = if ($lowerBetter) { $na -lt $nb } else { $na -gt $nb }
         $col = if ($better) { 'Green' } else { 'Red' }
         $mark = if ($better) { '  ▲ лучше' } else { '  ▼ хуже' }
     }
-    BoxMulti @(@(('{0,-16}' -f $label), 'Gray'), @(("$b $ub").Trim(), 'White'), @('  →  ', 'DarkGray'), @(("$a $ua").Trim(), $col), @($mark, $col)) $c
+    BoxMulti @(@(('{0,-16}' -f $label), 'DarkGreen'), @(("$b $ub").Trim(), 'Green'), @('  →  ', 'DarkGreen'), @(("$a $ua").Trim(), $col), @($mark, $col)) $c
 }
 function KRow($label, $value, $vc, $c) {
-    BoxMulti @(@(('{0,-16}' -f $label), 'Gray'), @("$value", $vc)) $c
+    BoxMulti @(@(('{0,-16}' -f $label), 'DarkGreen'), @("$value", $vc)) $c
 }
 
 function Step($t) {
@@ -514,14 +515,14 @@ function Step($t) {
     Nest $t
     Write-Host ''
     BoxTop
-    Write-Host '  ║ ' -ForegroundColor DarkCyan -NoNewline
-    Write-Host $chip -ForegroundColor Black -BackgroundColor Magenta -NoNewline
-    Write-Host ((' ' + $tt).PadRight(84 - 1 - $chip.Length)) -ForegroundColor White -NoNewline
-    Write-Host '║' -ForegroundColor DarkCyan
-    Write-Host '  ║ ' -ForegroundColor DarkCyan -NoNewline
+    Write-Host '  ║ ' -ForegroundColor DarkGreen -NoNewline
+    Write-Host $chip -ForegroundColor Black -BackgroundColor Green -NoNewline
+    Write-Host ((' ' + $tt).PadRight(84 - 1 - $chip.Length)) -ForegroundColor Green -NoNewline
+    Write-Host '║' -ForegroundColor DarkGreen
+    Write-Host '  ║ ' -ForegroundColor DarkGreen -NoNewline
     BarW $pct 30 (BarCol $pct)
-    Write-Host ((' {0,3}%   ·   прошло {1}' -f $pct, $elS).PadRight(84 - 1 - 30)) -ForegroundColor DarkGray -NoNewline
-    Write-Host '║' -ForegroundColor DarkCyan
+    Write-Host ((' {0,3}%   ·   прошло {1}' -f $pct, $elS).PadRight(84 - 1 - 30)) -ForegroundColor DarkGreen -NoNewline
+    Write-Host '║' -ForegroundColor DarkGreen
     BoxBot
     Add-Content -Path $log -Value "`r`n=== ШАГ $($global:n)/$($global:total): $t ===" -Encoding UTF8
 }
@@ -535,12 +536,12 @@ function Spin($msg, $sec) {
     $fr = '|', '/', '-', '\'
     $end = (Get-Date).AddSeconds($sec); $i = 0
     while ((Get-Date) -lt $end) {
-        Write-Host ("`r   [{0}] {1}" -f $fr[$i % 4], $msg) -ForegroundColor Cyan -NoNewline
+        Write-Host ("`r   [{0}] {1}" -f $fr[$i % 4], $msg) -ForegroundColor Green -NoNewline
         $i++; Start-Sleep -Milliseconds 120
     }
     Write-Host ("`r" + (' ' * 80) + "`r") -NoNewline
 }
-function Busy($msg) { Write-Host ("`r   [~] " + $msg.PadRight(70)) -ForegroundColor DarkGray -NoNewline }
+function Busy($msg) { Write-Host ("`r   [~] " + $msg.PadRight(70)) -ForegroundColor DarkGreen -NoNewline }
 function BusyEnd { Write-Host ("`r" + (' ' * 80) + "`r") -NoNewline }
 
 # ----------------------------------------------------------------------
@@ -562,7 +563,7 @@ try {
     }
 } catch {}
 $global:nestRGB = @{ o = 255, 127, 80; s = 214, 92, 58; k = 0, 0, 0; '1' = 58, 48, 46; '2' = 108, 93, 85; w = 222, 222, 222; '3' = 255, 255, 255; g = 80, 78, 78; c = 250, 230, 200; b = 64, 32, 16; '4' = 28, 28, 32; '5' = 80, 80, 88; y = 255, 215, 90; p = 240, 200, 150; '6' = 138, 150, 200; '7' = 88, 104, 150; '8' = 253, 248, 235 }
-$global:nestCol = @{ o = 'DarkYellow'; s = 'Red'; k = 'DarkGray'; '1' = 'DarkGray'; '2' = 'Gray'; w = 'White'; '3' = 'White'; g = 'DarkGray'; c = 'White'; b = 'DarkRed'; '4' = 'DarkGray'; '5' = 'Gray'; y = 'Yellow'; p = 'Yellow'; '6' = 'Cyan'; '7' = 'DarkBlue'; '8' = 'White' }
+$global:nestCol = @{ o = 'DarkYellow'; s = 'Red'; k = 'DarkGreen'; '1' = 'DarkGreen'; '2' = 'DarkGreen'; w = 'Green'; '3' = 'Green'; g = 'DarkGreen'; c = 'Green'; b = 'DarkRed'; '4' = 'DarkGreen'; '5' = 'DarkGreen'; y = 'Yellow'; p = 'Yellow'; '6' = 'Green'; '7' = 'DarkGreen'; '8' = 'Green' }
 $global:nestF = @{
     walk0 = @('......................', '........11...11.......', '........1111111.......', '.......122222221......', '......12222222221.....', '.....1111111111111....', '....12222222222221ggg.', '...11111111111111g33wg', '....soooooooooooogwwwg', '....soooooooooooogwwwg', '..oosookkoooooooooggg.', '.soosookkoookkkooog...', '..sssoooooooooooogoo..', '....sooooooooooogooo..', '.....sssssssssssssss..', '.....oo.oo..oo.oo.....', '.....ss.....ss........', '......................')
     walk1 = @('........11...11.......', '........1111111.......', '.......122222221......', '......12222222221.....', '.....1111111111111ggg.', '....1222222222222g33wg', '...11111111111111gwwwg', '....soooooooooooogwwwg', '....soooooooooooooggg.', '..oosookkooooooooog...', '.soosookkoookkkoogoo..', '..sssooooooooooogooo..', '....soooooooooooosss..', '.....ssssssssssss.....', '.....oo.oo..oo.oo.....', '......................', '......................', '......................')
@@ -665,7 +666,7 @@ function Nest($text = 'чиню сеть', $kind = 'work', $ms = 1700) {
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
         if ($kind -eq 'sleep') {
             # спящий зверёк в колпаке: показывается на время ожидания (перезапуск адаптера, стабилизация связи)
-            NestLabel $text $top 'DarkGray'
+            NestLabel $text $top 'DarkGreen'
             $x = 4; $last = ''
             while ($sw.ElapsedMilliseconds -lt $ms) {
                 $nm = 'sleep' + ([int][math]::Floor($sw.ElapsedMilliseconds / 320) % 4)
@@ -685,7 +686,7 @@ function Nest($text = 'чиню сеть', $kind = 'work', $ms = 1700) {
         else {
             $x0 = 2; $x1 = [math]::Min($w - 28, 64)
             # 1) бег: плавный разгон и торможение; кадр ног зависит от пройденного расстояния
-            NestLabel 'бегу по следу...' $top 'DarkGray'
+            NestLabel 'бегу по следу...' $top 'DarkGreen'
             $dur = 750; $lx = $x0; $lastX = -1; $lastN = ''
             while ($true) {
                 $el = $sw.ElapsedMilliseconds
@@ -706,7 +707,7 @@ function Nest($text = 'чиню сеть', $kind = 'work', $ms = 1700) {
                 Start-Sleep -Milliseconds 10
             }
             # 3) ремонт за ноутбуком (искры, печать)
-            NestLabel ("чиню: $text") $top 'Cyan'
+            NestLabel ("чиню: $text") $top 'Green'
             $sw.Restart(); $last = ''
             while ($sw.ElapsedMilliseconds -lt 680) {
                 $nm = 'work' + ([int][math]::Floor($sw.ElapsedMilliseconds / 85) % 4)
@@ -742,8 +743,8 @@ function Banner {
         T = @('████████╗', '╚══██╔══╝', '   ██║   ', '   ██║   ', '   ██║   ', '   ╚═╝   ')
         A = @(' █████╗ ', '██╔══██╗', '███████║', '██╔══██║', '██║  ██║', '╚═╝  ╚═╝')
     }
-    $ca = 'White', 'Cyan', 'Cyan', 'Cyan', 'DarkCyan', 'DarkCyan'
-    $cb = 'White', 'Magenta', 'Magenta', 'Magenta', 'DarkMagenta', 'DarkMagenta'
+    $ca = 'Green', 'Green', 'Green', 'Green', 'DarkGreen', 'DarkGreen'
+    $cb = 'Green', 'Green', 'Green', 'Green', 'DarkGreen', 'DarkGreen'
     Write-Host ''
     for ($i = 0; $i -lt 6; $i++) {
         $left  = (('Y', 'K', 'Y', 'C') | ForEach-Object { $g[$_][$i] }) -join ''
@@ -755,25 +756,25 @@ function Banner {
         Start-Sleep -Milliseconds 70
     }
     Write-Host ''
-    Write-Host ('  ' + ('═' * 86)) -ForegroundColor DarkGray
+    Write-Host ('  ' + ('═' * 86)) -ForegroundColor DarkGreen
     $sub = 'Диагностика  ♦  Автоисправление  ♦  Wi-Fi  ♦  VPN  ♦  Скрытые настройки  ♦  Тесты стабильности'
-    Write-Host ((' ' * [math]::Max(0, [int]((90 - $sub.Length) / 2))) + $sub) -ForegroundColor Cyan
-    Write-Host ('  ' + ('═' * 86)) -ForegroundColor DarkGray
+    Write-Host ((' ' * [math]::Max(0, [int]((90 - $sub.Length) / 2))) + $sub) -ForegroundColor Green
+    Write-Host ('  ' + ('═' * 86)) -ForegroundColor DarkGreen
     $osn = ''
     try { $o = Get-CimInstance Win32_OperatingSystem; $osn = (($o.Caption -replace 'Microsoft ', '').Trim()) + '  ·  сборка ' + $o.BuildNumber } catch {}
     Write-Host '   ' -NoNewline
     Write-Host ' ADMIN ' -ForegroundColor Black -BackgroundColor Green -NoNewline
     Write-Host ' ' -NoNewline
-    if ($osn) { Write-Host " $osn " -ForegroundColor White -BackgroundColor DarkGray -NoNewline; Write-Host ' ' -NoNewline }
-    Write-Host " $env:COMPUTERNAME " -ForegroundColor White -BackgroundColor DarkMagenta -NoNewline
+    if ($osn) { Write-Host " $osn " -ForegroundColor Green -BackgroundColor DarkGreen -NoNewline; Write-Host ' ' -NoNewline }
+    Write-Host " $env:COMPUTERNAME " -ForegroundColor Green -BackgroundColor DarkGreen -NoNewline
     Write-Host ' ' -NoNewline
-    Write-Host (" {0} " -f (Get-Date).ToString('dd.MM.yyyy HH:mm')) -ForegroundColor White -BackgroundColor DarkCyan
+    Write-Host (" {0} " -f (Get-Date).ToString('dd.MM.yyyy HH:mm')) -ForegroundColor Green -BackgroundColor DarkGreen
     Write-Host ''
     for ($i = 0; $i -le 30; $i++) {
         $pp = [int]($i * 100 / 30)
-        Write-Host '   Инициализация  ' -ForegroundColor Cyan -NoNewline
+        Write-Host '   Инициализация  ' -ForegroundColor Green -NoNewline
         BarW $pp 30 (BarCol $pp)
-        Write-Host (" {0,3}%`r" -f $pp) -ForegroundColor Cyan -NoNewline
+        Write-Host (" {0,3}%`r" -f $pp) -ForegroundColor Green -NoNewline
         Start-Sleep -Milliseconds 25
     }
     Write-Host ''
@@ -2199,6 +2200,10 @@ public static class YkEye
                 }
                 bR = Cb(dr); bG = Cb(dg); bB = Cb(dbl);
                 fR = Cb(tr); fG = Cb(tg); fB = Cb(tb);
+                double lbg = (0.30 * bR + 0.59 * bG + 0.11 * bB) / 255.0;
+                double lfg = (0.30 * fR + 0.59 * fG + 0.11 * fB) / 255.0;
+                bR = 0; bG = Cb(lbg * 70.0); bB = 0;
+                fR = 0; fG = Cb(Math.Pow(lfg, 0.9) * 255.0); fB = 0;
             }
             int x0 = c * cw;
             for (int yy = 0; yy < ch; yy++)
@@ -2217,10 +2222,9 @@ public static class YkEye
                 for (int xx = 0; xx < cw; xx++)
                 {
                     int m = mm[ly * cw + xx];
-                    int pr2 = bR + (fR - bR) * m / 255;
                     int pg2 = bG + (fG - bG) * m / 255;
-                    int pb2 = bB + (fB - bB) * m / 255;
-                    s.pix[po + xx] = BLK | (pr2 << 16) | (pg2 << 8) | pb2;
+                    if (((r * ch + yy) & 1) == 1) pg2 = pg2 * 78 / 100;
+                    s.pix[po + xx] = BLK | (pg2 << 8);
                 }
             }
         }
@@ -2406,7 +2410,7 @@ public static class YkEye
                         RectangleF r1 = new RectangleF(0f, PH * 0.80f, PW, PH * 0.09f);
                         RectangleF r2 = new RectangleF(0f, PH * 0.89f, PW, PH * 0.05f);
                         using (SolidBrush sh1 = new SolidBrush(Color.FromArgb(al, 0, 0, 0)))
-                        using (SolidBrush tb1 = new SolidBrush(Color.FromArgb(al, 255, 244, 228)))
+                        using (SolidBrush tb1 = new SolidBrush(Color.FromArgb(al, 255, 176, 0)))
                         {
                             RectangleF r1s = new RectangleF(r1.X + 2f, r1.Y + 2f, r1.Width, r1.Height);
                             RectangleF r2s = new RectangleF(r2.X + 1f, r2.Y + 1f, r2.Width, r2.Height);
@@ -2511,7 +2515,7 @@ function Intro {
 # ======================================================================
 if ($mode -eq 'undo') {
     Write-Host ''
-    Write-Host '   YKYC NESTA - ОТКАТ ИЗМЕНЕНИЙ' -ForegroundColor Cyan
+    Write-Host '   YKYC NESTA - ОТКАТ ИЗМЕНЕНИЙ' -ForegroundColor Green
     Write-Host ''
     $jf = @(Get-ChildItem -Path $work -Filter 'undo_*.json' | Sort-Object Name -Descending)
     if ($jf.Count -eq 0) { Warn 'Журналов изменений не найдено - откатывать нечего.'; return }
@@ -2533,7 +2537,7 @@ if ($mode -eq 'undo') {
 Intro
 Banner
 Set-Content -Path $log -Value "YKYC NESTA | Отчёт: $(Get-Date)" -Encoding UTF8
-Write-Host ("   Дата: {0}   |   ПК: {1}   |   Пользователь: {2}" -f (Get-Date -Format 'dd.MM.yyyy HH:mm'), $env:COMPUTERNAME, $env:USERNAME) -ForegroundColor DarkGray
+Write-Host ("   Дата: {0}   |   ПК: {1}   |   Пользователь: {2}" -f (Get-Date -Format 'dd.MM.yyyy HH:mm'), $env:COMPUTERNAME, $env:USERNAME) -ForegroundColor DarkGreen
 # ---------------------------------------------------------------- 1. БЭКАП
 Step 'Резервная копия настроек и журнал изменений (для отката)'
 netsh dump | Out-File $backup -Encoding UTF8
@@ -2979,7 +2983,7 @@ $sorted = @($results | Sort-Object Score)
 for ($i = 0; $i -lt $sorted.Count; $i++) {
     $r = $sorted[$i]
     $len = [math]::Max(1, [int](30 * (1 - [math]::Min($r.Avg, 300) / 300)))
-    $col = if ($r.Fail -gt 0 -or $r.Spoof -gt 0 -or $r.Avg -ge 9999) { 'Red' } elseif ($i -eq 0) { 'Green' } else { 'Cyan' }
+    $col = if ($r.Fail -gt 0 -or $r.Spoof -gt 0 -or $r.Avg -ge 9999) { 'Red' } elseif ($i -eq 0) { 'Green' } else { 'Green' }
     $ms  = if ($r.Avg -ge 9999) { '  нет' } else { ('{0,4}' -f $r.Avg) }
     $mark = if ($i -eq 0) { '  ◄ ЛУЧШИЙ' } else { '' }
     $line = ("{0,-22} {1} {2} мс  холодный {3,4} мс  ошибок: {4}  подмен: {6}{5}" -f $r.Name, (Bar ($len * 100 / 30) 30), $ms, $r.Cold, $r.Fail, $mark, $r.Spoof)
@@ -4088,8 +4092,8 @@ $gmAns = "$(Get-Content $gmFile -Raw)".Trim()
 if ($env:YKYC_GAMEMODE) { $gmAns = "$env:YKYC_GAMEMODE".Trim() }
 if ($gmAns -notin 'on', 'off') {
     Write-Host ''
-    Write-Host '   Игровой режим сетевой карты: ниже и ровнее пинг в играх и голосе Discord.' -ForegroundColor Cyan
-    Write-Host '   Цена: процессор нагружается чуть сильнее, ноутбук от батареи садится немного быстрее.' -ForegroundColor DarkGray
+    Write-Host '   Игровой режим сетевой карты: ниже и ровнее пинг в играх и голосе Discord.' -ForegroundColor Green
+    Write-Host '   Цена: процессор нагружается чуть сильнее, ноутбук от батареи садится немного быстрее.' -ForegroundColor DarkGreen
     $gmIn = "$(Read-Host '   Включить? 1 = да, 2 = нет, Enter = спросить в следующий раз')".Trim()
     if ($gmIn -eq '1') { $gmAns = 'on' } elseif ($gmIn -eq '2') { $gmAns = 'off' }
     if ($gmAns -in 'on', 'off') { Set-Content -Path $gmFile -Value $gmAns -Encoding ASCII }
@@ -4808,7 +4812,7 @@ function HopIps($n = 3) {
     return $out
 }
 
-$global:natLine = $null; $global:natCol = 'Cyan'
+$global:natLine = $null; $global:natCol = 'Green'
 if ($vpn.Full) {
     Info 'Весь трафик идёт через VPN: тип NAT задаёт VPN-сервер, а не твой роутер. Проверка пропущена.'
 }
@@ -4944,8 +4948,8 @@ if (-not ($hasEth -and $hasWifi)) {
 }
 else {
     Write-Host ''
-    Write-Host '   YKYCLIFY BETA - два интернета сразу: кабель от одного роутера + Wi-Fi от другого.' -ForegroundColor Cyan
-    Write-Host '   Лучший канал становится основным, второй - мгновенным резервом; с Speedify скорость складывается.' -ForegroundColor DarkGray
+    Write-Host '   YKYCLIFY BETA - два интернета сразу: кабель от одного роутера + Wi-Fi от другого.' -ForegroundColor Green
+    Write-Host '   Лучший канал становится основным, второй - мгновенным резервом; с Speedify скорость складывается.' -ForegroundColor DarkGreen
     $ykAns = ''
     while ($ykAns -notin 'y', 'n') {
         $ykAns = "$(Read-Host '   Активировать YKYCLIFY BETA? (y/n)')".Trim().ToLower()
@@ -5779,14 +5783,14 @@ $boxCol = if ($unresolved -eq 0) { 'Green' } else { 'Yellow' }
 $ref = '1.1.1.1'
 Write-Host ''
 BoxTop $boxCol
-$grade = if ($unresolved -eq 0) { @(' ВСЁ В ПОРЯДКЕ ', 'Black', 'Green') } elseif ($unresolved -le 2) { @(' ПОЧТИ ГОТОВО ', 'Black', 'Yellow') } else { @(' ТРЕБУЕТ ВНИМАНИЯ ', 'White', 'Red') }
+$grade = if ($unresolved -eq 0) { @(' ВСЁ В ПОРЯДКЕ ', 'Black', 'Green') } elseif ($unresolved -le 2) { @(' ПОЧТИ ГОТОВО ', 'Black', 'Yellow') } else { @(' ТРЕБУЕТ ВНИМАНИЯ ', 'Green', 'Red') }
 $lt = ' YKYC NESTA '; $lt2 = '  ИТОГОВЫЙ ОТЧЁТ'
-BoxMulti @(@($lt, 'Black', 'Cyan'), @($lt2, 'White'), @((' ' * [math]::Max(1, 82 - $lt.Length - $lt2.Length - $grade[0].Length)), 'White'), @($grade[0], $grade[1], $grade[2])) $boxCol
-BoxRow ('─' * 82) 'DarkGray' $boxCol
+BoxMulti @(@($lt, 'Black', 'Green'), @($lt2, 'Green'), @((' ' * [math]::Max(1, 82 - $lt.Length - $lt2.Length - $grade[0].Length)), 'Green'), @($grade[0], $grade[1], $grade[2])) $boxCol
+BoxRow ('─' * 82) 'DarkGreen' $boxCol
 $hcB = HealthCol $healthBefore; $hcA = HealthCol $healthAfter
 $fB = [int]($healthBefore * 16 / 100); $fA = [int]($healthAfter * 16 / 100)
-BoxMulti @(@('Здоровье сети   ', 'Gray'), @(('█' * $fB), $hcB), @(('░' * (16 - $fB)), 'DarkGray'), @((' {0,3}%' -f $healthBefore), $hcB), @('   →   ', 'DarkGray'), @(('█' * $fA), $hcA), @(('░' * (16 - $fA)), 'DarkGray'), @((' {0,3}%' -f $healthAfter), $hcA)) $boxCol
-BoxRow '' 'White' $boxCol
+BoxMulti @(@('Здоровье сети   ', 'DarkGreen'), @(('█' * $fB), $hcB), @(('░' * (16 - $fB)), 'DarkGreen'), @((' {0,3}%' -f $healthBefore), $hcB), @('   →   ', 'DarkGreen'), @(('█' * $fA), $hcA), @(('░' * (16 - $fA)), 'DarkGreen'), @((' {0,3}%' -f $healthAfter), $hcA)) $boxCol
+BoxRow '' 'Green' $boxCol
 BoxSection 'ГЛАВНЫЙ ВЫВОД' $boxCol
 $concl = @()
 if ($global:found -eq 0) { $concl += 'Проблем в настройках ПК и сети не найдено.' }
@@ -5795,47 +5799,47 @@ else { $concl += "Найдено проблем: $($global:found), исправ�
 if ($tuneRolledBack) { $concl += 'Оптимизации ухудшали связь и были автоматически откачены: исправления остались, твики нет.' }
 elseif ($global:found -eq 0 -and $okSites -lt $sites.Count) { $concl += 'Часть сайтов не открывается, хотя ПК в порядке: причина на стороне сайтов, провайдера или роутера.' }
 if ($global:needReboot) { $concl += 'Для полного эффекта перезагрузи ПК.' }
-foreach ($cl in $concl) { BoxText ('► ' + $cl) 'White' $boxCol }
-BoxRow '' 'White' $boxCol
+foreach ($cl in $concl) { BoxText ('► ' + $cl) 'Green' $boxCol }
+BoxRow '' 'Green' $boxCol
 BoxSection 'ЧТО СДЕЛАНО' $boxCol
-KRow 'Проверок' $global:checks 'Cyan' $boxCol
+KRow 'Проверок' $global:checks 'Green' $boxCol
 KRow 'Найдено проблем' $global:found $(if ($global:found) { 'Yellow' } else { 'Green' }) $boxCol
 KRow 'Исправлено' $global:fixed 'Green' $boxCol
 KRow 'Нужно вручную' $unresolved $(if ($unresolved) { 'Red' } else { 'Green' }) $boxCol
-KRow 'Оптимизаций' ("{0}{1}" -f $global:opts, $(if ($tuneRolledBack) { '  (откачены стражем)' } else { '' })) 'Cyan' $boxCol
-BoxRow '' 'White' $boxCol
+KRow 'Оптимизаций' ("{0}{1}" -f $global:opts, $(if ($tuneRolledBack) { '  (откачены стражем)' } else { '' })) 'Green' $boxCol
+BoxRow '' 'Green' $boxCol
 BoxSection 'СЕТЬ' $boxCol
-KRow 'Провайдер' $ispName 'Cyan' $boxCol
-KRow 'Профиль' $prof.Name 'Cyan' $boxCol
-if ($prof.Mobile) { KRow 'Тип интернета' $(if ($global:hotspot) { 'мобильный (раздача с телефона)' } else { 'мобильный (4G/5G)' }) 'Cyan' $boxCol }
-if ($global:crimea) { KRow 'Режим' 'Крым: пинг, перебои, ограничения' 'Cyan' $boxCol }
+KRow 'Провайдер' $ispName 'Green' $boxCol
+KRow 'Профиль' $prof.Name 'Green' $boxCol
+if ($prof.Mobile) { KRow 'Тип интернета' $(if ($global:hotspot) { 'мобильный (раздача с телефона)' } else { 'мобильный (4G/5G)' }) 'Green' $boxCol }
+if ($global:crimea) { KRow 'Режим' 'Крым: пинг, перебои, ограничения' 'Green' $boxCol }
 if ($global:svcLine) { KRow 'Discord / Roblox' $global:svcLine $global:svcCol $boxCol }
-KRow 'DNS' $dnsUsed 'Cyan' $boxCol
-KRow 'MTU' $mtu 'Cyan' $boxCol
+KRow 'DNS' $dnsUsed 'Green' $boxCol
+KRow 'MTU' $mtu 'Green' $boxCol
 if ($global:autoMtu) { KRow 'Авто-MTU' $global:autoMtu $(if ($global:autoMtu -like 'включён*') { 'Green' } else { 'Yellow' }) $boxCol }
-KRow 'VPN' $vpnInfo 'Cyan' $boxCol
-if ($global:dualLine) { KRow 'YKYCLIFY BETA' $global:dualLine $(if ($global:dualLine -like 'основной*') { 'Green' } else { 'Cyan' }) $boxCol }
+KRow 'VPN' $vpnInfo 'Green' $boxCol
+if ($global:dualLine) { KRow 'YKYCLIFY BETA' $global:dualLine $(if ($global:dualLine -like 'основной*') { 'Green' } else { 'Green' }) $boxCol }
 if ($global:natLine) { KRow 'NAT' $global:natLine $global:natCol $boxCol }
-if ($global:gameMode) { KRow 'Игровой режим' $global:gameMode $(if ($global:gameMode -eq 'включён') { 'Green' } else { 'Cyan' }) $boxCol }
+if ($global:gameMode) { KRow 'Игровой режим' $global:gameMode $(if ($global:gameMode -eq 'включён') { 'Green' } else { 'Green' }) $boxCol }
 if ($vpnState) { KRow 'Состояние VPN' $vpnState $(if ($vpnState -eq 'работает') { 'Green' } else { 'Yellow' }) $boxCol }
-if ($vpnNow -and $vpnNow.List.Count -and $stabAfter.GwAvg -ge 0 -and $stabAfter.Avg -ge 0) { KRow 'Роутер / VPN' ('{0} мс до роутера  |  {1} мс через туннель' -f $stabAfter.GwAvg, $stabAfter.Avg) 'Cyan' $boxCol }
-BoxRow '' 'White' $boxCol
+if ($vpnNow -and $vpnNow.List.Count -and $stabAfter.GwAvg -ge 0 -and $stabAfter.Avg -ge 0) { KRow 'Роутер / VPN' ('{0} мс до роутера  |  {1} мс через туннель' -f $stabAfter.GwAvg, $stabAfter.Avg) 'Green' $boxCol }
+BoxRow '' 'Green' $boxCol
 BoxSection 'БЫЛО  →  СТАЛО' $boxCol
 MRow 'Пинг 1.1.1.1' ($before[$ref].Avg) ($after[$ref].Avg) 'мс' $true $boxCol
 MRow 'Потери' ($before[$ref].Loss) ($after[$ref].Loss) '%' $true $boxCol
 MRow 'Джиттер' ($before[$ref].Jitter) ($after[$ref].Jitter) 'мс' $true $boxCol
 MRow 'Скорость' $speedBefore $speedAfter 'Мбит/с' $false $boxCol
-if ($prof.Mobile) { KRow 'Скорость 4G' 'между замерами плавает на ±30% и больше: это норма сотовой сети' 'DarkGray' $boxCol }
+if ($prof.Mobile) { KRow 'Скорость 4G' 'между замерами плавает на ±30% и больше: это норма сотовой сети' 'DarkGreen' $boxCol }
 MRow 'Оценка из 100' ($stabBefore.Score) ($stabAfter.Score) '' $false $boxCol
 MRow 'Задержка p95' ($stabBefore.P95) ($stabAfter.P95) 'мс' $true $boxCol
-KRow 'Фон. канал' ("↓ {0} / ↑ {1} Мбит/с" -f $bgRx, $bgTx) 'Cyan' $boxCol
-BoxRow '' 'White' $boxCol
+KRow 'Фон. канал' ("↓ {0} / ↑ {1} Мбит/с" -f $bgRx, $bgTx) 'Green' $boxCol
+BoxRow '' 'Green' $boxCol
 BoxSection 'САЙТЫ' $boxCol
 KRow 'Открываются' ("{0} из {1}" -f $okSites, $sites.Count) $(if ($okSites -eq $sites.Count) { 'Green' } else { 'Yellow' }) $boxCol
 if ($wifiBefore -and $wifiAfter) {
-    BoxRow '' 'White' $boxCol
+    BoxRow '' 'Green' $boxCol
     BoxSection 'WI-FI' $boxCol
-    KRow 'Сеть' ('{0}  ({1} ГГц, канал {2}, {3})' -f $wifiAfter.Ssid, $wifiAfter.Band, $wifiAfter.Channel, $wifiAfter.Radio) 'Cyan' $boxCol
+    KRow 'Сеть' ('{0}  ({1} ГГц, канал {2}, {3})' -f $wifiAfter.Ssid, $wifiAfter.Band, $wifiAfter.Channel, $wifiAfter.Radio) 'Green' $boxCol
     MRow 'Сигнал' ($wifiBefore.Signal) ($wifiAfter.Signal) '%' $false $boxCol
     if (-not $prof.Mobile) { MRow 'Линк приём' ($wifiBefore.Rx) ($wifiAfter.Rx) 'Мбит/с' $false $boxCol }
 }
@@ -5845,11 +5849,11 @@ if ($global:fixLog.Count -gt 0) {
     Write-Host ''
     BoxTop 'Green'
     BoxSection 'ИСПРАВЛЕНО АВТОМАТИЧЕСКИ' 'Green'
-    BoxRow ('─' * 82) 'DarkGray' 'Green'
+    BoxRow ('─' * 82) 'DarkGreen' 'Green'
     foreach ($f in $global:fixLog) {
         BoxText ('▲ ' + $f[0]) 'Yellow' 'Green'
         BoxText ('● ' + $f[1]) 'Green' 'Green'
-        BoxRow '' 'White' 'Green'
+        BoxRow '' 'Green' 'Green'
     }
     BoxBot 'Green'
 }
@@ -5857,27 +5861,27 @@ if ($global:manual.Count -gt 0) {
     Write-Host ''
     BoxTop 'Yellow'
     BoxSection 'ТРЕБУЕТ ТВОЕГО ВНИМАНИЯ  (скрипт не может исправить сам)' 'Yellow'
-    BoxRow ('─' * 82) 'DarkGray' 'Yellow'
+    BoxRow ('─' * 82) 'DarkGreen' 'Yellow'
     foreach ($m in $global:manual) {
         BoxText ('▲ ' + $m[0]) 'Yellow' 'Yellow'
-        BoxText ('► ' + $m[1]) 'Gray' 'Yellow'
-        BoxRow '' 'White' 'Yellow'
+        BoxText ('► ' + $m[1]) 'DarkGreen' 'Yellow'
+        BoxRow '' 'Green' 'Yellow'
     }
     BoxBot 'Yellow'
 }
 
 Write-Host ''
-Write-Host "   Отчёт:  $log" -ForegroundColor DarkGray
-Write-Host "   Бэкап:  $backup" -ForegroundColor DarkGray
-if ($global:undo.Count -gt 0) { Write-Host ("   Изменений в журнале: {0}. Полный откат: запусти YKYC_NESTA.bat undo" -f $global:undo.Count) -ForegroundColor DarkGray }
-else { Write-Host '   Системные настройки не менялись: откат не нужен.' -ForegroundColor DarkGray }
+Write-Host "   Отчёт:  $log" -ForegroundColor DarkGreen
+Write-Host "   Бэкап:  $backup" -ForegroundColor DarkGreen
+if ($global:undo.Count -gt 0) { Write-Host ("   Изменений в журнале: {0}. Полный откат: запусти YKYC_NESTA.bat undo" -f $global:undo.Count) -ForegroundColor DarkGreen }
+else { Write-Host '   Системные настройки не менялись: откат не нужен.' -ForegroundColor DarkGreen }
 Write-Host ''
 if ($global:needReboot) {
     Write-Host '   ВАЖНО: часть исправлений (сброс стека, IPv6, PMTU) вступит в силу только после перезагрузки.' -ForegroundColor Yellow
     Write-Host ''
     $ans = Read-Host '   Перезагрузить ПК сейчас? (y/n)'
     if ($ans -match '^(y|д)') {
-        Write-Host '   Перезагрузка через 5 секунд...' -ForegroundColor Magenta
+        Write-Host '   Перезагрузка через 5 секунд...' -ForegroundColor Green
         shutdown /r /t 5
         return
     }
@@ -5885,6 +5889,6 @@ if ($global:needReboot) {
     Write-Host '   Перезагрузка не требуется.' -ForegroundColor Green
 }
 Write-Host ''
-Write-Host ('  ' + ('═' * 86)) -ForegroundColor DarkGray
-Write-Host '   YKYC NESTA  ♦  - Nest: спасибо за доверие использования моей оптимизации Double R' -ForegroundColor Cyan
+Write-Host ('  ' + ('═' * 86)) -ForegroundColor DarkGreen
+Write-Host '   YKYC NESTA  ♦  - Nest: спасибо за доверие использования моей оптимизации Double R' -ForegroundColor Green
 Write-Host ''

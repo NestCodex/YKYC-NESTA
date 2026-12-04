@@ -279,7 +279,7 @@ function AutoFix($AFname, $AFprob, [scriptblock]$AFbroken, [scriptblock[]]$AFrep
             try { $still = [bool](& $AFbroken) } catch { $still = $false }
         } while ($still -and ((Get-Date) -lt $until))
         if (-not $still) { $done = $true; break }
-        if ($lvl -lt $AFrepair.Count) { Info "Способ $lvl не помог — пробую более сильный ($($lvl + 1) из $($AFrepair.Count))..." }
+        if ($lvl -lt $AFrepair.Count) { Info "Способ $lvl не помог - пробую более сильный ($($lvl + 1) из $($AFrepair.Count))..." }
     }
     if ($done) {
         $sfx = ''
@@ -815,7 +815,7 @@ function TcpTest($h, $p, $ms = 2000) {
 }
 function SpeedTest($sec = 7) {
     # Несколько зеркал (HTTPS и обычный HTTP, зарубежные и российские): часть из них в РФ режется или тормозит.
-    # Рабочее зеркало запоминается, ошибки каждого — в $global:speedErr.
+    # Рабочее зеркало запоминается, ошибки каждого - в $global:speedErr.
     $global:speedErr = @()
     $all = @(
         'https://speed.cloudflare.com/__down?bytes=100000000',
@@ -1511,7 +1511,7 @@ function VpnMtuFix($vi, $vn, $new) {
     } "MTU VPN-туннеля '$vn' установлен в $new (держится до переподключения VPN; для постоянного значения укажи MTU $new в настройках VPN-клиента)"
 }
 # ----------------------------------------------------------------------
-# Заставка: глаз из символов кода этого же скрипта (~13 с, полноэкранное окно): моргает, смотрит по сторонам, зелёная радужка, полёт в зрачок. Любая клавиша или клик — пропустить.
+# Заставка: глаз из символов кода этого же скрипта (~13 с, полноэкранное окно): моргает, смотрит по сторонам, зелёная радужка, полёт в зрачок. Любая клавиша или клик - пропустить.
 # Отключить совсем: переменная окружения YKYC_NOANIM=1. Любая ошибка заставки молча игнорируется.
 # ----------------------------------------------------------------------
 $global:introSrc = @'
@@ -2402,7 +2402,7 @@ public static class YkEye
 '@
 function Intro {
     if ($mode -eq 'undo' -or $env:YKYC_NOANIM) { return }
-    # Основная заставка: полноэкранное окно (настоящий цвет, 60 к/с). Если окно не открылось — ниже запасная консольная версия.
+    # Основная заставка: полноэкранное окно (настоящий цвет, 60 к/с). Если окно не открылось - ниже запасная консольная версия.
     try {
         if (-not ('YkEye' -as [type])) { Add-Type -TypeDefinition $global:eyeSrc -Language CSharp -ReferencedAssemblies 'System.Windows.Forms', 'System.Drawing' -ErrorAction Stop }
         $eyeTxt = ''
@@ -2465,10 +2465,10 @@ function Intro {
 # ======================================================================
 if ($mode -eq 'undo') {
     Write-Host ''
-    Write-Host '   YKYC NESTA — ОТКАТ ИЗМЕНЕНИЙ' -ForegroundColor Cyan
+    Write-Host '   YKYC NESTA - ОТКАТ ИЗМЕНЕНИЙ' -ForegroundColor Cyan
     Write-Host ''
     $jf = @(Get-ChildItem -Path $work -Filter 'undo_*.json' | Sort-Object Name -Descending)
-    if ($jf.Count -eq 0) { Warn 'Журналов изменений не найдено — откатывать нечего.'; return }
+    if ($jf.Count -eq 0) { Warn 'Журналов изменений не найдено - откатывать нечего.'; return }
     foreach ($f in $jf) {
         Info "Журнал: $($f.Name)"
         $raw = Get-Content -Path $f.FullName -Raw
@@ -2505,7 +2505,7 @@ $allPhys = @(Get-NetAdapter -Physical | Where-Object { $_.InterfaceDescription -
 if (@($allPhys | Where-Object { $_.Status -eq 'Up' }).Count -eq 0) {
     $dis = @($allPhys | Where-Object { $_.Status -eq 'Disabled' })
     if ($dis.Count) {
-        Problem 'Все сетевые адаптеры отключены — интернета нет'
+        Problem 'Все сетевые адаптеры отключены - интернета нет'
         foreach ($d in $dis) { Enable-NetAdapter -Name $d.Name -Confirm:$false }
         Spin 'Включаю адаптеры...' 7
         if (@(Get-NetAdapter -Physical | Where-Object { $_.Status -eq 'Up' }).Count) { Fixed 'Сетевые адаптеры включены' }
@@ -2532,14 +2532,14 @@ $spK = 0.7   # допустимое падение скорости; через 
 if ($vpn.Full) { $spK = 0.55 }
 if ($vpn.List.Count) {
     Info ('Обнаружен VPN: {0} ({1})' -f (($vpn.List | ForEach-Object { $_.Name }) -join ', '), $(if ($vpn.Full) { 'весь трафик идёт через туннель' } else { 'раздельный туннель' }))
-    Info 'Замеры пинга и скорости идут через VPN. Во время проверки VPN может переподключиться (адаптеры перезапускаются) — это нормально.'
+    Info 'Замеры пинга и скорости идут через VPN. Во время проверки VPN может переподключиться (адаптеры перезапускаются) - это нормально.'
 }
 foreach ($a in $ads) {
     $nm = $a.Name
     $type = if ($a.PhysicalMediaType -match '802\.11|Native') { 'Wi-Fi' } else { 'Ethernet' }
     Info ("{0} [{1}]  линк: {2}" -f $nm, $type, $a.LinkSpeed)
 
-    AutoFix "Протокол TCP/IPv4 на '$nm'" "Отключён протокол TCP/IPv4 на '$nm' — интернет работать не будет" {
+    AutoFix "Протокол TCP/IPv4 на '$nm'" "Отключён протокол TCP/IPv4 на '$nm' - интернет работать не будет" {
         -not (Get-NetAdapterBinding -Name $nm -ComponentID ms_tcpip).Enabled
     } {
         Enable-NetAdapterBinding -Name $nm -ComponentID ms_tcpip
@@ -2600,7 +2600,7 @@ if ($isp) {
         Warn 'Активен VPN: выше выход VPN, а не твой провайдер. Профиль оператора и режим «Крым» не определяю (отключи VPN на время теста, если нужна точная подстройка под провайдера).'
         $ispName = 'VPN: ' + $isp.org
         $isp = $null
-        if (-not $env:YKYC_CRIMEA) { Info 'Если ты в Крыму: запусти скрипт с параметром  YKYC_NESTA.bat crimea  — режим «Крым» включится вручную даже при VPN.' }
+        if (-not $env:YKYC_CRIMEA) { Info 'Если ты в Крыму: запусти скрипт с параметром  YKYC_NESTA.bat crimea  - режим «Крым» включится вручную даже при VPN.' }
     }
 } else {
     Warn 'Не удалось определить провайдера (нет интернета или заблокирован ipinfo.io).'
@@ -2666,7 +2666,7 @@ if ($env:YKYC_CRIMEA -or $geoTxt -match 'Crimea|Крым|Sevastopol|Севаст
     $global:pingWarn = 180
     if ($env:YKYC_CRIMEA) { Info 'Режим «Крым» включён вручную (параметр crimea): работает и при активном VPN.' }
     Info 'Режим «Крым»: учитываю высокий пинг до материка и зарубежных серверов, перебои питания и связи, ограничения части зарубежных сервисов.'
-    Info 'Перебои со светом: поставь роутер и оптический терминал (ONT) на ИБП или повербанк с выходом 12 В — тогда интернет переживёт отключения.'
+    Info 'Перебои со светом: поставь роутер и оптический терминал (ONT) на ИБП или повербанк с выходом 12 В - тогда интернет переживёт отключения.'
 }
 
 # ---------------------------------------------------------------- 4. СЛУЖБЫ
@@ -2686,7 +2686,7 @@ $svcList = @(
 if ($hasWifi) { $svcList += @{ N = 'WlanSvc'; D = 'Автонастройка WLAN'; C = $true } }
 foreach ($sv in $svcList) {
     $sn = $sv.N; $sd = $sv.D; $sc = $sv.C
-    AutoFix "Служба «$sd»" "Служба «$sd» остановлена или отключена — сеть работает нестабильно" {
+    AutoFix "Служба «$sd»" "Служба «$sd» остановлена или отключена - сеть работает нестабильно" {
         $x = Get-Service -Name $sn
         if (-not $x) { $false }
         elseif ($sc) { ($x.Status -ne 'Running') -or ($x.StartType -eq 'Disabled') }
@@ -2725,7 +2725,7 @@ AutoFixNV 'Сетевой стек TCP/IP' 'Сетевой стек повреж
 } 'Сетевой стек сброшен к заводскому состоянию (полностью вступит в силу после перезагрузки)'
 foreach ($a in $ads) {
     $idx = $a.ifIndex; $nm = $a.Name
-    AutoFix "IP-адрес на '$nm'" "На '$nm' нет нормального IP-адреса (пусто или самоназначенный 169.254.x.x) — нет связи с роутером" {
+    AutoFix "IP-адрес на '$nm'" "На '$nm' нет нормального IP-адреса (пусто или самоназначенный 169.254.x.x) - нет связи с роутером" {
         $ipx = (Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 | Select-Object -First 1).IPAddress
         (-not $ipx) -or ($ipx -like '169.254.*')
     } @(
@@ -2734,7 +2734,7 @@ foreach ($a in $ads) {
         { Set-NetIPInterface -InterfaceIndex $idx -Dhcp Enabled; ipconfig /renew "$nm" | Out-Null }
     ) "На '$nm' получен корректный IP-адрес от роутера (DHCP)" 8
 }
-AutoFix 'Шлюз по умолчанию' 'Не задан шлюз по умолчанию — трафик некуда отправлять' {
+AutoFix 'Шлюз по умолчанию' 'Не задан шлюз по умолчанию - трафик некуда отправлять' {
     -not (Get-NetRoute -DestinationPrefix '0.0.0.0/0')
 } {
     ipconfig /renew | Out-Null
@@ -2760,7 +2760,7 @@ foreach ($t in $targets) {
     $msg = ("Ping {0,-15} потери: {1,3}%  |  средний: {2,4} мс  |  джиттер: {3,3} мс" -f $t, $r.Loss, $r.Avg, $r.Jitter)
     if ($r.Loss -gt 2 -or $r.Avg -gt $global:pingWarn -or $r.Avg -lt 0) { Warn $msg } else { Ok $msg }
 }
-if ($gw -and $before[$gw].Loss -gt 2 -and $before['1.1.1.1'].Loss -le 2) { Info 'Роутер теряет пакеты ICMP, но интернет доходит — это нормально для многих роутеров.' }
+if ($gw -and $before[$gw].Loss -gt 2 -and $before['1.1.1.1'].Loss -le 2) { Info 'Роутер теряет пакеты ICMP, но интернет доходит - это нормально для многих роутеров.' }
 if ($gw -and $before[$gw].Loss -le 2 -and $before['1.1.1.1'].Loss -gt 2) { Warn 'До роутера всё ок, но дальше потери: проблема на стороне провайдера.' }
 if ($gw -and $before[$gw].Loss -gt 2 -and $before['1.1.1.1'].Loss -gt 2) { Warn 'Потери уже до роутера: проблема в Wi-Fi/кабеле/роутере.' }
 
@@ -2825,7 +2825,7 @@ if ($speedBefore -gt 0) {
         elseif ($speedBefore -lt 10) { $mg = 'низкая для 4G' }
         elseif ($speedBefore -lt 40) { $mg = 'обычная для 4G в городе' }
         elseif ($speedBefore -lt 100) { $mg = 'хорошая (LTE-A или 5G)' }
-        Info ('Мобильная сеть: {0} Мбит/с — {1} (ориентир). Потолок задаёт оператор: вышка, нагрузка, время суток. Линк Wi-Fi или кабеля с этим не сравниваю.' -f $speedBefore, $mg)
+        Info ('Мобильная сеть: {0} Мбит/с - {1} (ориентир). Потолок задаёт оператор: вышка, нагрузка, время суток. Линк Wi-Fi или кабеля с этим не сравниваю.' -f $speedBefore, $mg)
         if ($speedBefore -lt 10) { Info 'Настройки ПК скорость 4G не поднимут. Помогает положение телефона/модема (у окна, выше), смена оператора или тарифа, USB вместо Wi-Fi.' }
     }
     elseif ((-not $vpn.Full) -and $lnkMb -gt 0 -and $speedBefore -ge ($lnkMb * $lnkRatio)) {
@@ -2869,7 +2869,7 @@ if ($inDomain) {
     if (-not (Resolve-DnsName 'google.com' -DnsOnly -Type A)) { Advice 'DNS не разрешает имена (ПК в домене)' 'Проверь DNS-серверы домена у администратора или на роутере. Автоматически не меняю, чтобы не сломать доступ к ресурсам организации.' }
     else { Pass 'Разрешение доменных имён: в норме' }
 } else {
-    AutoFix 'Разрешение доменных имён' 'DNS не разрешает имена — в браузере ошибка ERR_NAME_NOT_RESOLVED' {
+    AutoFix 'Разрешение доменных имён' 'DNS не разрешает имена - в браузере ошибка ERR_NAME_NOT_RESOLVED' {
         -not (Resolve-DnsName 'google.com' -DnsOnly -Type A)
     } @(
         { ipconfig /flushdns | Out-Null; Clear-DnsClientCache },
@@ -2962,7 +2962,7 @@ if ($global:crimea -and $best.Name -notlike 'Текущий*' -and $best.Avg -lt
 $dnsUsed = 'не менялся'
 $canApply = (-not $inDomain) -and ($best.Avg -lt 9999) -and (-not $vpn.Full)
 if ($vpn.Full) { Info 'VPN активен: DNS физических адаптеров не меняю. Запросы идут через туннель, и DNS выбирает сам VPN (так нет утечек и конфликтов).' }
-if ($best.Avg -ge 9999) { Warn 'Ни один из проверенных DNS не ответил — DNS не меняю.' }
+if ($best.Avg -ge 9999) { Warn 'Ни один из проверенных DNS не ответил - DNS не меняю.' }
 if ($best.Name -notlike 'Текущий*' -and $canApply) {
     foreach ($a in $ads) { DnsSet $a $best.Servers }
     ipconfig /flushdns | Out-Null
@@ -2997,13 +2997,13 @@ Step 'Прокси, переменные окружения, файл hosts'
 $ps = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 $ie = Get-ItemProperty $ps
 if (($ie.ProxyEnable -eq 1) -and (ProxyAlive $ie.ProxyServer)) { Info "Системный прокси $($ie.ProxyServer) включён и отвечает (VPN/прокси-клиент): не трогаю." }
-AutoFix 'Системный прокси' "Системный прокси ($($ie.ProxyServer)) мёртв — сайты не открываются (ERR_PROXY_CONNECTION_FAILED)" {
+AutoFix 'Системный прокси' "Системный прокси ($($ie.ProxyServer)) мёртв - сайты не открываются (ERR_PROXY_CONNECTION_FAILED)" {
     $q = Get-ItemProperty $ps
     ($q.ProxyEnable -eq 1) -and -not (ProxyAlive $q.ProxyServer)
 } {
     RegSet $ps 'ProxyEnable' 0
-} 'Мёртвый прокси отключён — сайты открываются напрямую (адрес прокси сохранён: включить обратно можно в Параметры → Сеть → Прокси)'
-AutoFix 'PAC-скрипт автонастройки прокси' 'Задан скрипт автонастройки прокси, но он недоступен — сайты не открываются' {
+} 'Мёртвый прокси отключён - сайты открываются напрямую (адрес прокси сохранён: включить обратно можно в Параметры → Сеть → Прокси)'
+AutoFix 'PAC-скрипт автонастройки прокси' 'Задан скрипт автонастройки прокси, но он недоступен - сайты не открываются' {
     $u = (Get-ItemProperty $ps).AutoConfigURL
     $u -and -not (UrlReachable $u)
 } {
@@ -3048,7 +3048,7 @@ function HostsFix($line) {
     if ($keep.Count -eq 0) { return ('# [YKYC отключено] ' + $line.Trim()) }
     return ($tok[0] + ' ' + ($keep -join ' '))
 }
-AutoFix 'Файл hosts' 'В файле hosts основные сайты перенаправлены на 127.0.0.1/0.0.0.0 — поэтому они не открываются' {
+AutoFix 'Файл hosts' 'В файле hosts основные сайты перенаправлены на 127.0.0.1/0.0.0.0 - поэтому они не открываются' {
     [bool](Get-Content $hp | Where-Object { HostsBlocked $_ })
 } {
     $hb = Join-Path $work ("hosts_backup_{0}.txt" -f $stamp)
@@ -3067,7 +3067,7 @@ Step 'Время, сертификаты и TLS (ошибки SSL в брауз�
 $skew = TimeSkew
 if ($skew -ne $null) { Info ("Расхождение системных часов с интернетом: {0} сек" -f [int]$skew) } else { Info 'Не удалось сверить часы по HTTP.' }
 $ntpPeers = if ($global:crimea) { 'ru.pool.ntp.org,ntp1.vniiftri.ru,time.cloudflare.com' } else { 'time.windows.com,time.cloudflare.com' }
-AutoFix 'Системное время' 'Часы компьютера неверны — из-за этого ошибки сертификатов (ERR_CERT_DATE_INVALID)' {
+AutoFix 'Системное время' 'Часы компьютера неверны - из-за этого ошибки сертификатов (ERR_CERT_DATE_INVALID)' {
     $s = TimeSkew
     ($s -ne $null) -and ($s -gt 90)
 } {
@@ -3077,7 +3077,7 @@ AutoFix 'Системное время' 'Часы компьютера неве�
     w32tm /resync /force | Out-Null
     Start-Sleep -Seconds 3
 } 'Время синхронизировано с интернетом'
-AutoFix 'TLS 1.2 в настройках Windows (WinINET)' 'TLS 1.2 отключён в настройках интернета — сайты дают ошибку SSL / ERR_SSL_VERSION_OR_CIPHER_MISMATCH' {
+AutoFix 'TLS 1.2 в настройках Windows (WinINET)' 'TLS 1.2 отключён в настройках интернета - сайты дают ошибку SSL / ERR_SSL_VERSION_OR_CIPHER_MISMATCH' {
     $v = (Get-ItemProperty $ps).SecureProtocols
     ($v -ne $null) -and (($v -band 0x800) -eq 0)
 } {
@@ -3085,7 +3085,7 @@ AutoFix 'TLS 1.2 в настройках Windows (WinINET)' 'TLS 1.2 отклю�
     RegSet $ps 'SecureProtocols' ([int]($spv -bor 0x800))   # добавляем только бит TLS 1.2, остальные настройки не трогаем
 } 'TLS 1.2 включён в настройках интернета'
 $sch = 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.2\Client'
-AutoFix 'TLS 1.2 клиент (SCHANNEL)' 'TLS 1.2 клиент отключён в реестре Windows — многие HTTPS-сайты не открываются' {
+AutoFix 'TLS 1.2 клиент (SCHANNEL)' 'TLS 1.2 клиент отключён в реестре Windows - многие HTTPS-сайты не открываются' {
     $q = Get-ItemProperty -Path $sch
     $q -and (($q.Enabled -eq 0) -or ($q.DisabledByDefault -eq 1))
 } {
@@ -3115,7 +3115,7 @@ if ($v6.Count -eq 0) {
 # ---------------------------------------------------------------- 11. NCSI
 Step 'Индикатор подключения Windows ("Нет интернета")'
 $nla = 'HKLM:\SYSTEM\CurrentControlSet\Services\NlaSvc\Parameters\Internet'
-AutoFix 'Проверка подключения (NCSI)' 'Проверка подключения NCSI отключена — Windows может показывать "Нет интернета" при рабочем соединении' {
+AutoFix 'Проверка подключения (NCSI)' 'Проверка подключения NCSI отключена - Windows может показывать "Нет интернета" при рабочем соединении' {
     (Get-ItemProperty $nla).EnableActiveProbing -eq 0
 } {
     RegSet $nla 'EnableActiveProbing' 1
@@ -3129,7 +3129,7 @@ else { Advice 'Провайдер или роутер подменяет HTTP-о
 # ---------------------------------------------------------------- 12. MTU
 Step 'MTU: подбор оптимального размера пакета'
 $tcpp = 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters'
-AutoFixNV 'Path MTU Discovery' 'Определение MTU по маршруту отключено в реестре — крупные пакеты теряются, часть сайтов зависает' {
+AutoFixNV 'Path MTU Discovery' 'Определение MTU по маршруту отключено в реестре - крупные пакеты теряются, часть сайтов зависает' {
     (Get-ItemProperty $tcpp).EnablePMTUDiscovery -eq 0
 } {
     RegSet $tcpp 'EnablePMTUDiscovery' 1
@@ -3190,7 +3190,7 @@ ipconfig /flushdns | Out-Null;  Clear-DnsClientCache; arp -d * | Out-Null;      
 $global:checks += 2
 # ---------------------------------------------------------------- 14. ДОП. ПРОВЕРКИ
 Step 'Дополнительные проверки: брандмауэр, драйверы, нагрузка'
-AutoFix 'Исходящий трафик брандмауэра' 'Брандмауэр блокирует весь исходящий трафик по умолчанию — интернет не работает' {
+AutoFix 'Исходящий трафик брандмауэра' 'Брандмауэр блокирует весь исходящий трафик по умолчанию - интернет не работает' {
     [bool](Get-NetFirewallProfile | Where-Object { $_.Enabled -eq 'True' -and $_.DefaultOutboundAction -eq 'Block' })
 } {
     Get-NetFirewallProfile | Where-Object { $_.DefaultOutboundAction -eq 'Block' } | ForEach-Object {
@@ -3250,12 +3250,12 @@ $junk = @(
     @{ P = $tcpp; N = 'TcpWindowSize';           D = 'фиксированное окно TCP (отключает автонастройку, режет скорость)'; Bad = { param($v) $true } },
     @{ P = $tcpp; N = 'GlobalMaxTcpWindowSize';  D = 'принудительный максимум окна TCP';                                  Bad = { param($v) $true } },
     @{ P = $tcpp; N = 'Tcp1323Opts';             D = 'отключено масштабирование окна TCP (потолок скорости ~5 Мбит/с на дальних серверах)'; Bad = { param($v) $v -eq 0 } },
-    @{ P = $tcpp; N = 'SackOpts';                D = 'отключено избирательное подтверждение TCP (SACK) — тормоза при потерях'; Bad = { param($v) $v -eq 0 } },
-    @{ P = $tcpp; N = 'DefaultTTL';              D = 'слишком маленький TTL — далёкие сайты не открываются';                Bad = { param($v) $v -lt 32 } },
-    @{ P = $tcpp; N = 'EnablePMTUDiscovery';     D = 'отключено определение размера пакета — зависания на части сайтов';    Bad = { param($v) $v -eq 0 } },
-    @{ P = $tcpp; N = 'DisableTaskOffload';      D = 'отключена аппаратная разгрузка сетевой карты — нагрузка на CPU и лаги'; Bad = { param($v) $v -eq 1 } },
+    @{ P = $tcpp; N = 'SackOpts';                D = 'отключено избирательное подтверждение TCP (SACK) - тормоза при потерях'; Bad = { param($v) $v -eq 0 } },
+    @{ P = $tcpp; N = 'DefaultTTL';              D = 'слишком маленький TTL - далёкие сайты не открываются';                Bad = { param($v) $v -lt 32 } },
+    @{ P = $tcpp; N = 'EnablePMTUDiscovery';     D = 'отключено определение размера пакета - зависания на части сайтов';    Bad = { param($v) $v -eq 0 } },
+    @{ P = $tcpp; N = 'DisableTaskOffload';      D = 'отключена аппаратная разгрузка сетевой карты - нагрузка на CPU и лаги'; Bad = { param($v) $v -eq 1 } },
     @{ P = $tcpp; N = 'DisableDHCPMediaSense'; D = 'отключено определение подключения кабеля: после перезагрузки роутера или отключения света сеть сама не возвращается'; Bad = { param($v) $v -eq 1 } },
-    @{ P = $tcpp; N = 'TcpMaxDataRetransmissions'; D = 'слишком мало повторных передач — соединения рвутся при малейших потерях'; Bad = { param($v) $v -lt 3 } },
+    @{ P = $tcpp; N = 'TcpMaxDataRetransmissions'; D = 'слишком мало повторных передач - соединения рвутся при малейших потерях'; Bad = { param($v) $v -lt 3 } },
     @{ P = 'HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters'; N = 'MaxCacheTtl'; D = 'DNS-кэш почти отключён (лишние запросы и задержки)'; Bad = { param($v) $v -lt 60 } },
     @{ P = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Psched'; N = 'NonBestEffortLimit'; D = 'зарезервирована часть канала под QoS'; Bad = { param($v) $v -gt 0 } }
 )
@@ -3271,13 +3271,13 @@ foreach ($it in $junk) {
     $val = $o.($it.N)
     if ($null -eq $val -or -not (& $it.Bad $val)) { continue }
     $junkN++
-    AutoFix "Твик $($it.N)" "Найден остаток «твика»: $($it.N) = $val — $($it.D)" {
+    AutoFix "Твик $($it.N)" "Найден остаток «твика»: $($it.N) = $val - $($it.D)" {
         $x = Get-ItemProperty -Path $it.P -Name $it.N
         [bool]($x -and ($x.PSObject.Properties.Name -contains $it.N))
     } @(
         { [void](RegDel $it.P $it.N) },
         { Remove-ItemProperty -Path $it.P -Name $it.N -Force }
-    ) "Параметр $($it.N) удалён — Windows использует свои оптимальные значения (вступит в силу после перезагрузки)" 1
+    ) "Параметр $($it.N) удалён - Windows использует свои оптимальные значения (вступит в силу после перезагрузки)" 1
     $global:needReboot = $true
 }
 if ($junkN -eq 0) { Pass 'Остатков сторонних «твиков» TCP/IP, режущих скорость, не найдено' }
@@ -3285,7 +3285,7 @@ if ($junkN -eq 0) { Pass 'Остатков сторонних «твиков» T
 # --- 2. Мёртвый локальный DNS (остаток AdGuard, dnscrypt, Acrylic и т.п. после удаления) ---
 foreach ($a in $ads) {
     $nm = $a.Name; $ix = $a.ifIndex
-    AutoFix "Локальный DNS на '$nm'" "На '$nm' указан DNS 127.0.0.1/::1, но на нём ничего не слушает (остаток удалённой программы) — сайты не открываются" {
+    AutoFix "Локальный DNS на '$nm'" "На '$nm' указан DNS 127.0.0.1/::1, но на нём ничего не слушает (остаток удалённой программы) - сайты не открываются" {
         $sv = @((Get-DnsClientServerAddress -InterfaceIndex $ix).ServerAddresses)
         $lo = @($sv | Where-Object { @('127.0.0.1', '::1', '0.0.0.0') -contains $_ })
         ($lo.Count -gt 0) -and -not (Get-NetUDPEndpoint -LocalPort 53)
@@ -3300,7 +3300,7 @@ $deadRt = @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Where-Object { $ad2 = 
 if ($deadRt.Count -eq 0) { Pass 'Маршруты по умолчанию: «мёртвых» нет' }
 foreach ($rt in $deadRt) {
     $rix = $rt.ifIndex; $rnh = $rt.NextHop; $rmt = $rt.RouteMetric
-    AutoFix "Мёртвый маршрут через интерфейс $rix" "Есть маршрут по умолчанию через отключённый адаптер (интерфейс $rix, шлюз $rnh) — часть трафика уходит в никуда" {
+    AutoFix "Мёртвый маршрут через интерфейс $rix" "Есть маршрут по умолчанию через отключённый адаптер (интерфейс $rix, шлюз $rnh) - часть трафика уходит в никуда" {
         [bool](Get-NetRoute -DestinationPrefix '0.0.0.0/0' -InterfaceIndex $rix -NextHop $rnh)
     } @(
         { J @{ T = 'route'; Idx = $rix; NH = $rnh; M = [int]$rmt }; Remove-NetRoute -DestinationPrefix '0.0.0.0/0' -InterfaceIndex $rix -NextHop $rnh -Confirm:$false },
@@ -3312,7 +3312,7 @@ foreach ($rt in $deadRt) {
 if ($gw) {
     $gwIf = $gwCfg.InterfaceAlias
     if (-not $gwIf) { $gwIf = $ads[0].Name }
-    AutoFix 'ARP-запись шлюза' 'Шлюз числится в таблице ARP как недоступный (зависший кэш или конфликт адресов) — связь с роутером нестабильна' {
+    AutoFix 'ARP-запись шлюза' 'Шлюз числится в таблице ARP как недоступный (зависший кэш или конфликт адресов) - связь с роутером нестабильна' {
         [void](PingTest $gw 2)
         @(Get-NetNeighbor -IPAddress $gw -AddressFamily IPv4 | Where-Object { @('Unreachable', 'Incomplete') -contains "$($_.State)" }).Count -gt 0
     } @(
@@ -3332,7 +3332,7 @@ AutoFix 'Конфликт IP-адресов' 'Обнаружен конфлик�
 # --- 6. Статический IP с шлюзом из другой подсети (после смены роутера) ---
 foreach ($a in $ads) {
     $nm = $a.Name; $ix = $a.ifIndex
-    AutoFix "Статический IP на '$nm'" "На '$nm' вручную задан IP, а шлюз находится в другой подсети — сеть не работает (типично после смены роутера или провайдера)" {
+    AutoFix "Статический IP на '$nm'" "На '$nm' вручную задан IP, а шлюз находится в другой подсети - сеть не работает (типично после смены роутера или провайдера)" {
         $io = Get-NetIPAddress -InterfaceIndex $ix -AddressFamily IPv4 | Where-Object { "$($_.PrefixOrigin)" -eq 'Manual' } | Select-Object -First 1
         $g2 = (Get-NetIPConfiguration -InterfaceIndex $ix).IPv4DefaultGateway.NextHop
         [bool]($io -and $g2 -and -not (InSubnet $io.IPAddress $g2 $io.PrefixLength))
@@ -3378,7 +3378,7 @@ $top = @($tcpAll | Where-Object { @('Established', 'SynSent', 'CloseWait') -cont
 $hog = $null
 if ($top.Count -and $top[0].Count -gt 1500) { $pn = (Get-Process -Id ([int]$top[0].Name)).ProcessName; $hog = "$pn ($($top[0].Count) соединений)" }
 if ($hog) { Advice "Одна программа держит аномально много соединений: $hog" 'Это перегружает роутер и вызывает «залипание» интернета (торрент-клиент, утечка сокетов или вредоносная программа). Закрой или перезапусти её; если не знаешь, что это, проверь автозагрузку и антивирусом.' }
-elseif ($twN -gt 15000) { Advice "Скопилось $twN закрытых TCP-соединений (TIME_WAIT) — порты на исходе" 'Перезагрузка очистит их; параметр TcpTimedWaitDelay уже уменьшен.' }
+elseif ($twN -gt 15000) { Advice "Скопилось $twN закрытых TCP-соединений (TIME_WAIT) - порты на исходе" 'Перезагрузка очистит их; параметр TcpTimedWaitDelay уже уменьшен.' }
 else { Pass 'Нагрузка на таблицу соединений нормальная' }
 # ---------------------------------------------------------------- 16. TCP
 Step 'Оптимизация TCP/IP (с проверкой результата и откатом)'
@@ -3386,7 +3386,7 @@ Step 'Оптимизация TCP/IP (с проверкой результата 
 $global:tuneMark = $global:undo.Count
 $stabPre = StabTest 15 $gw
 StabPrint 'перед оптимизацией' $stabPre
-AutoFix 'Автонастройка окна TCP' 'Автонастройка окна TCP отключена или ограничена — страдает скорость и открытие сайтов' {
+AutoFix 'Автонастройка окна TCP' 'Автонастройка окна TCP отключена или ограничена - страдает скорость и открытие сайтов' {
     @('disabled', 'highlyrestricted', 'restricted') -contains (TcpGet)['autotuninglevel']
 } {
     [void](TcpSet 'autotuninglevel' 'normal')
@@ -3415,7 +3415,7 @@ if ($tcpChanged.Count -gt 0) {
             $tcpChanged = @()
         }
     }
-    if ($tcpChanged.Count -gt 0) { Opt ("TCP: изменено параметров — {0} ({1})" -f $tcpChanged.Count, ($tcpChanged -join ', ')) }
+    if ($tcpChanged.Count -gt 0) { Opt ("TCP: изменено параметров - {0} ({1})" -f $tcpChanged.Count, ($tcpChanged -join ', ')) }
 } else { Pass 'Параметры TCP уже оптимальны' }
 
 $mm = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
@@ -3426,7 +3426,7 @@ if (($ntv -ne -1) -and ($ntv -ne 4294967295)) {
 
 # QoS-резерв: по умолчанию Windows ничего не резервирует, поэтому трогаем ключ только если политика реально задала резерв
 $ps2 = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Psched'
-AutoFix 'Резерв полосы под QoS' 'Политика Windows резервирует часть канала под QoS — скорость урезана' {
+AutoFix 'Резерв полосы под QoS' 'Политика Windows резервирует часть канала под QoS - скорость урезана' {
     $q = (Get-ItemProperty $ps2).NonBestEffortLimit
     ($null -ne $q) -and ($q -gt 0)
 } {
@@ -3444,7 +3444,7 @@ foreach ($a in $ads) {
             J @{ T = 'adv'; Name = $nm; K = $kw; V = '1' }
             Set-NetAdapterAdvancedProperty -Name $nm -RegistryKeyword $kw -RegistryValue 0
             $eeeChanged++
-            Opt "'$nm': отключено энергосбережение Ethernet ($kw) — меньше микро-обрывов линка"
+            Opt "'$nm': отключено энергосбережение Ethernet ($kw) - меньше микро-обрывов линка"
         }
     }
 }
@@ -3523,9 +3523,9 @@ else {
     )
     foreach ($x in $pmax) { PwrSet $x[0] $x[1] $x[2] $x[3] }
     powercfg /setactive SCHEME_CURRENT | Out-Null
-    if ($global:pwrCh -gt 0) { Opt ("Схема «{0}»: на максимум выведено параметров — {1} {2}" -f $gmName, $global:pwrCh, $(if ($isLaptop) { '(только от сети: на батарее прежние значения)' } else { '(и от сети, и от батареи)' })) }
+    if ($global:pwrCh -gt 0) { Opt ("Схема «{0}»: на максимум выведено параметров - {1} {2}" -f $gmName, $global:pwrCh, $(if ($isLaptop) { '(только от сети: на батарее прежние значения)' } else { '(и от сети, и от батареи)' })) }
     else { Pass 'Все параметры схемы питания уже на максимуме' }
-    if ($isLaptop) { Info 'Ноутбук: максимум выставлен только для работы от сети, на батарее остаются прежние значения — заряд не тратится зря.' }
+    if ($isLaptop) { Info 'Ноутбук: максимум выставлен только для работы от сети, на батарее остаются прежние значения - заряд не тратится зря.' }
 }
 $ptk = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling'
 if ($isLaptop) { Info 'Ноутбук: Power Throttling не отключаю (он экономит заряд и снижает нагрев).' }
@@ -3535,7 +3535,7 @@ else { Pass 'Power Throttling уже отключён' }
 Step 'Энергосбережение адаптеров (обрывы и лаги после простоя)'
 foreach ($pa in (Get-NetAdapter -Physical | Where-Object { $_.InterfaceDescription -notmatch 'Bluetooth' })) {
     $pid2 = $pa.PnPDeviceID.ToUpper(); $nm = $pa.Name
-    AutoFix "Энергосбережение '$nm'" "Windows может отключать адаптер '$nm' для экономии энергии — обрывы Wi-Fi и лаги после простоя" {
+    AutoFix "Энергосбережение '$nm'" "Windows может отключать адаптер '$nm' для экономии энергии - обрывы Wi-Fi и лаги после простоя" {
         [bool](Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceEnable | Where-Object { $_.InstanceName.ToUpper() -like "*$pid2*" -and $_.Enable })
     } {
         Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceEnable | Where-Object { $_.InstanceName.ToUpper() -like "*$pid2*" } | ForEach-Object {
@@ -3832,12 +3832,12 @@ else {
                 $sc = WifiChanScore $nets $w.Band $c $w.Ssid
                 if ($sc -lt $bestS) { $bestS = $sc; $bestC = $c }
             }
-            Info ('Загруженность канала {0}: индекс {1} (0 — пусто, выше 80 — тесно); свободнее всего канал {2} (индекс {3})' -f $w.Channel, $curScore, $bestC, $bestS)
+            Info ('Загруженность канала {0}: индекс {1} (0 - пусто, выше 80 - тесно); свободнее всего канал {2} (индекс {3})' -f $w.Channel, $curScore, $bestC, $bestS)
             if ($curScore -gt 80 -and $bestC -ne $w.Channel -and $curScore -gt ($bestS * 1.5 + 30)) {
-                Advice ('Канал {0} перегружен соседними сетями (индекс {1}), свободнее канал {2} (индекс {3})' -f $w.Channel, $curScore, $bestC, $bestS) ('В настройках роутера (обычно 192.168.0.1 или 192.168.1.1, раздел Wi-Fi) выбери канал {0}. Ширина канала: 2.4 ГГц — 20 МГц, 5 ГГц — 80 МГц (при плотных соседях 40 МГц).' -f $bestC)
+                Advice ('Канал {0} перегружен соседними сетями (индекс {1}), свободнее канал {2} (индекс {3})' -f $w.Channel, $curScore, $bestC, $bestS) ('В настройках роутера (обычно 192.168.0.1 или 192.168.1.1, раздел Wi-Fi) выбери канал {0}. Ширина канала: 2.4 ГГц - 20 МГц, 5 ГГц - 80 МГц (при плотных соседях 40 МГц).' -f $bestC)
             }
             elseif ($w.Band -eq '2.4' -and (@(1, 6, 11) -notcontains $w.Channel)) {
-                Advice ('Роутер работает на канале {0} в диапазоне 2.4 ГГц: он перекрывает соседние каналы и мешает всем вокруг' -f $w.Channel) ('Поставь в роутере канал 1, 6 или 11 (сейчас лучший по загруженности — {0}).' -f $bestC)
+                Advice ('Роутер работает на канале {0} в диапазоне 2.4 ГГц: он перекрывает соседние каналы и мешает всем вокруг' -f $w.Channel) ('Поставь в роутере канал 1, 6 или 11 (сейчас лучший по загруженности - {0}).' -f $bestC)
             }
             else { Pass 'Канал не перегружен соседними сетями' }
         }
@@ -3887,12 +3887,12 @@ else {
         @{ Rx = 'U-?APSD'; Val = '^(Disabled|Off|Отключ)'; D = 'U-APSD выключен (меньше задержка в играх и звонках)'; Use = $true },
         @{ Rx = 'PacketCoalescing|Packet\s*Coalescing'; Val = '^(Disabled|Off|Отключ)'; D = 'Packet Coalescing выключен (пакеты не копятся в ожидании)'; Use = $true },
         @{ Rx = 'MIMOPowerSave|MIMO\s*Power'; Val = '^(No SMPS|Disabled|Off|Отключ)'; D = 'MIMO Power Save выключен (все антенны всегда активны)'; Use = $true },
-        @{ Rx = 'TransmitPower|Transmit\s*Power|TxPower'; Val = 'Highest|Maximum|Максим'; D = 'мощность передачи — максимум'; Use = $true },
-        @{ Rx = 'Roam.*(Aggress|Sensitiv)'; Val = 'Lowest|Минимал'; D = 'агрессивность роуминга — минимум (точка одна, переходить некуда: нет лишних сканирований и провалов)'; Use = $singleAp },
+        @{ Rx = 'TransmitPower|Transmit\s*Power|TxPower'; Val = 'Highest|Maximum|Максим'; D = 'мощность передачи - максимум'; Use = $true },
+        @{ Rx = 'Roam.*(Aggress|Sensitiv)'; Val = 'Lowest|Минимал'; D = 'агрессивность роуминга - минимум (точка одна, переходить некуда: нет лишних сканирований и провалов)'; Use = $singleAp },
         @{ Rx = '^\*?WMM\s+(WMM|Wi-?Fi\s*Multimedia)$'; Val = '^(Enabled|On|Включ)'; D = 'WMM включён (без него 802.11n/ac режут скорость до 54 Мбит/с и ломают приоритеты трафика)'; Use = $true },
-        @{ Rx = 'Channel\s*Width.*5|ChannelWidth.*5'; Val = '^(Auto|Авто)'; D = 'ширина канала 5 ГГц — Авто (не зажата до 20 МГц: полная скорость линка)'; Use = [bool](($w.Band -eq '5') -or ($w.Band -eq '6')) },
+        @{ Rx = 'Channel\s*Width.*5|ChannelWidth.*5'; Val = '^(Auto|Авто)'; D = 'ширина канала 5 ГГц - Авто (не зажата до 20 МГц: полная скорость линка)'; Use = [bool](($w.Band -eq '5') -or ($w.Band -eq '6')) },
         @{ Rx = 'WoWLAN.*Disconn|Sleep.*WoWLAN'; Val = '^(Disabled|Off|Отключ)'; D = 'сон при потере сети (WoWLAN) выключен: адаптер не засыпает при коротком обрыве'; Use = $true },
-        @{ Rx = 'PreferredBand|Preferred\s*Band'; Val = '5\s*G|Prefer.*5|5\s*ГГц'; D = 'предпочтительный диапазон — 5 ГГц'; Use = [bool]$preferNeeded }
+        @{ Rx = 'PreferredBand|Preferred\s*Band'; Val = '5\s*G|Prefer.*5|5\s*ГГц'; D = 'предпочтительный диапазон - 5 ГГц'; Use = [bool]$preferNeeded }
     )
     $wProps = @(Get-NetAdapterAdvancedProperty -Name $wnm)
     $wPlan = @()
@@ -3912,7 +3912,7 @@ else {
         Pass 'Параметры драйвера Wi-Fi уже оптимальны (или драйвер не позволяет их менять)'
     }
     else {
-        Info ('Драйвер Wi-Fi: настроек для оптимизации — {0}. Применяю с контрольным тестом и автооткатом:' -f $wPlan.Count)
+        Info ('Драйвер Wi-Fi: настроек для оптимизации - {0}. Применяю с контрольным тестом и автооткатом:' -f $wPlan.Count)
         foreach ($x in $wPlan) { Info ('   • {0}' -f $x.D) }
         $wB = WifiSample $gw 2 10
         $wSp0 = -1
@@ -3989,7 +3989,7 @@ function PwrOff($sub, $stg, $label) {
 PwrOff '501a4d13-42af-4429-9fd1-a8218c268e20' 'ee12f906-d277-404b-b6da-e5fa1a576df5' 'PCIe: управление питанием линии (ASPM) отключено: сетевая карта не «засыпает» между пакетами'
 PwrOff '2a737441-1930-4402-8d77-b2bebba308a3' '48e6b7a6-50f5-4782-a5d4-53bb8f07e226' 'USB: выборочная приостановка отключена для всех портов'
 
-# --- 2. Скрытые свойства драйверов адаптеров (энергосбережение; модерация прерываний — в игровом режиме ниже) ---
+# --- 2. Скрытые свойства драйверов адаптеров (энергосбережение; модерация прерываний - в игровом режиме ниже) ---
 $hRx = 'GreenEthernet|\*EEE|AdvancedEEE|PowerSaving|ULPMode|SelectiveSuspend|ReduceSpeedOnPowerDown|EnablePME|AutoPowerSave|NicAutoPowerSaver|SipsEnabled|WakeOnLink|DeviceSleepOnDisconnect|EnableDynamicPowerGating|EnableConnectedPowerGating|EnableSavePowerNow|PowerDownPll'
 $hPlan = @()
 foreach ($a in $ads) {
@@ -4231,11 +4231,11 @@ if ($unstable) {
             $better = ($new.Loss -lt $base.Loss) -or (($new.Loss -le $base.Loss) -and ($new.Jitter -lt $base.Jitter * 0.8))
             $slow = ($sp2 -gt 0 -and $sp2 -lt $speedBefore * $spK)
         }
-        if ($better -and -not $slow) { Opt "'$nm': отключена выгрузка сегментации LSO — потери $($base.Loss)% → $($new.Loss)%, джиттер $($base.Jitter) → $($new.Jitter) мс" }
+        if ($better -and -not $slow) { Opt "'$nm': отключена выгрузка сегментации LSO - потери $($base.Loss)% → $($new.Loss)%, джиттер $($base.Jitter) → $($new.Jitter) мс" }
         else {
             foreach ($k in $on) { Set-NetAdapterAdvancedProperty -Name $nm -RegistryKeyword $k -RegistryValue 1 }
             Spin 'Адаптер применяет настройку...' 6; [void](VpnWait 30)
-            Info "'$nm': отключение LSO не дало улучшения — возвращено как было."
+            Info "'$nm': отключение LSO не дало улучшения - возвращено как было."
         }
     }
 }
@@ -4253,7 +4253,7 @@ if ($afdN -gt 0) {
     $global:needReboot = $true
 }
 else { Pass 'Параметры UDP-сокетов Windows уже не ниже рекомендуемых' }
-# Узкий диапазон динамических UDP-портов (след «оптимизаторов» и некоторых программ) — Discord и Roblox открывают много UDP-сокетов
+# Узкий диапазон динамических UDP-портов (след «оптимизаторов» и некоторых программ) - Discord и Roblox открывают много UDP-сокетов
 $dpN = 0
 foreach ($dpr in 'ipv4', 'ipv6') {
     $dpo = netsh int $dpr show dynamicport udp | Out-String
@@ -4338,7 +4338,7 @@ if ($vpn.Cons.Count -gt 0) {
     if (@($vpnTypes -match 'Sstp|Automatic').Count) { $svcV += , @('SstpSvc', 'Служба SSTP') }
     foreach ($vs in $svcV) {
         $sn = $vs[0]; $sd = $vs[1]
-        AutoFix "Служба VPN «$sd»" "Служба «$sd» отключена — встроенный VPN Windows не подключится" {
+        AutoFix "Служба VPN «$sd»" "Служба «$sd» отключена - встроенный VPN Windows не подключится" {
             "$((Get-Service -Name $sn).StartType)" -eq 'Disabled'
         } @(
             { SvcJournal $sn; Set-Service -Name $sn -StartupType Manual },
@@ -4810,14 +4810,14 @@ else {
         elseif ($hops.Count -ge 2 -and (IpKind $hops[0]) -eq 'priv' -and "$($hops[1])" -match '^192\.168\.') { $dbl = $true }
     }
     if ($dbl) {
-        Advice ("Двойной NAT: твой роутер стоит за ещё одним роутером или модемом провайдера{0}" -f $(if ($igd.Wan) { " (внешний адрес роутера $($igd.Wan) — домашний)" } else { '' })) 'Переведи модем/роутер провайдера в режим моста (Bridge) или включи на нём DMZ на адрес своего роутера. Уйдут проблемы с лобби, голосом в играх и строгим NAT. Если оба роутера твои — второй переключи в режим точки доступа.'
+        Advice ("Двойной NAT: твой роутер стоит за ещё одним роутером или модемом провайдера{0}" -f $(if ($igd.Wan) { " (внешний адрес роутера $($igd.Wan) - домашний)" } else { '' })) 'Переведи модем/роутер провайдера в режим моста (Bridge) или включи на нём DMZ на адрес своего роутера. Уйдут проблемы с лобби, голосом в играх и строгим NAT. Если оба роутера твои - второй переключи в режим точки доступа.'
     }
     elseif ($cgn) {
         if ($prof.Mobile -or $global:hotspot) {
             Info 'Мобильный интернет: провайдер даёт общий адрес на многих абонентов (CGNAT). Для 4G/5G это норма: входящие подключения и проброс портов невозможны, для Discord и обычных игр не критично.'
         }
         else {
-            Advice 'CGNAT: провайдер даёт один адрес на многих абонентов — входящие подключения невозможны, проброс портов и хостинг лобби не работают' 'Закажи у провайдера белый (публичный) IP — обычно это недорогая услуга или бесплатно по заявке. Для Discord и большинства онлайн-игр CGNAT не критичен, страдают P2P-игры, хостинг серверов и торренты.'
+            Advice 'CGNAT: провайдер даёт один адрес на многих абонентов - входящие подключения невозможны, проброс портов и хостинг лобби не работают' 'Закажи у провайдера белый (публичный) IP - обычно это недорогая услуга или бесплатно по заявке. Для Discord и большинства онлайн-игр CGNAT не критичен, страдают P2P-игры, хостинг серверов и торренты.'
         }
     }
     else { Pass $(if ($white) { 'Белый IP прямо на роутере: двойного NAT и CGNAT нет' } else { 'Признаков двойного NAT и CGNAT нет' }) }
@@ -4825,7 +4825,7 @@ else {
     # --- 4. UPnP на роутере ---
     if ($igd.Found) { Pass 'UPnP на роутере работает: игры и программы могут сами открывать нужные порты' }
     elseif (-not $cgn -and -not $global:hotspot) {
-        Advice 'Роутер не отвечает по UPnP: игры не могут сами открыть порты, тип NAT в играх будет строгим или умеренным' 'Включи UPnP в настройках роутера (обычно раздел «Сеть», «NAT» или «Дополнительно»). Если UPnP включать не хочешь — пробрось порты нужной игры вручную.'
+        Advice 'Роутер не отвечает по UPnP: игры не могут сами открыть порты, тип NAT в играх будет строгим или умеренным' 'Включи UPnP в настройках роутера (обычно раздел «Сеть», «NAT» или «Дополнительно»). Если UPnP включать не хочешь - пробрось порты нужной игры вручную.'
     }
 
     # --- 5. Тип NAT по STUN: один и тот же локальный порт, два разных сервера ---
@@ -4838,10 +4838,10 @@ else {
     }
     Info "Тип NAT: $natT"
     if ($natT -like 'строгий*') {
-        Advice 'Строгий NAT: P2P в играх (голос в лобби, хост, прямое подключение к другу) может не работать' 'Включи UPnP на роутере или пробрось порты игры. В некоторых роутерах есть настройка типа NAT (Full Cone / Endpoint Independent) — выбери её. Голос Discord идёт через его серверы, ему строгий NAT почти не мешает.'
+        Advice 'Строгий NAT: P2P в играх (голос в лобби, хост, прямое подключение к другу) может не работать' 'Включи UPnP на роутере или пробрось порты игры. В некоторых роутерах есть настройка типа NAT (Full Cone / Endpoint Independent) - выбери её. Голос Discord идёт через его серверы, ему строгий NAT почти не мешает.'
     }
     elseif ($natT -like 'UDP не проходит*') {
-        Advice 'UDP до серверов в интернете не проходит: голос в Discord и онлайн-игры работать не будут' 'Проверь брандмауэр и антивирус (временно отключи), перезагрузи роутер. Если не поможет — провайдер режет UDP: обратись в поддержку или используй VPN.'
+        Advice 'UDP до серверов в интернете не проходит: голос в Discord и онлайн-игры работать не будут' 'Проверь брандмауэр и антивирус (временно отключи), перезагрузи роутер. Если не поможет - провайдер режет UDP: обратись в поддержку или используй VPN.'
     }
     $global:natLine = (@($natS, $(if ($dbl) { 'двойной NAT' } elseif ($cgn) { 'CGNAT' } elseif ($white) { 'белый IP' } else { $null }), $(if ($igd.Found) { 'UPnP есть' } elseif (-not $global:hotspot) { 'UPnP нет' } else { $null })) | Where-Object { $_ }) -join ' · '
     $global:natCol = if ($dbl -or $natCol -ne 'Green') { 'Yellow' } else { 'Green' }
@@ -4849,7 +4849,7 @@ else {
 }
 
 # ---------------------------------------------------------------- 20г. YKYCLIFY BETA (ДВА КАНАЛА)
-Step 'YKYCLIFY BETA: два канала (кабель + Wi-Fi) — основной, резерв, склеивание'
+Step 'YKYCLIFY BETA: два канала (кабель + Wi-Fi) - основной, резерв, склеивание'
 $global:dualLine = $null
 # Замер канала в обход маршрутизации Windows: сокет привязывается к адресу адаптера, и пакеты идут только через его роутер
 function ChanPing($srcIp, $n = 12) {
@@ -4898,8 +4898,8 @@ if (-not ($hasEth -and $hasWifi)) {
 }
 else {
     Write-Host ''
-    Write-Host '   YKYCLIFY BETA — два интернета сразу: кабель от одного роутера + Wi-Fi от другого.' -ForegroundColor Cyan
-    Write-Host '   Лучший канал становится основным, второй — мгновенным резервом; с Speedify скорость складывается.' -ForegroundColor DarkGray
+    Write-Host '   YKYCLIFY BETA - два интернета сразу: кабель от одного роутера + Wi-Fi от другого.' -ForegroundColor Cyan
+    Write-Host '   Лучший канал становится основным, второй - мгновенным резервом; с Speedify скорость складывается.' -ForegroundColor DarkGray
     $ykAns = ''
     while ($ykAns -notin 'y', 'n') {
         $ykAns = "$(Read-Host '   Активировать YKYCLIFY BETA? (y/n)')".Trim().ToLower()
@@ -4942,11 +4942,11 @@ elseif ($hasEth -and $hasWifi) {
     }
     $gwN = @($ch | ForEach-Object { $_.Gw } | Select-Object -Unique).Count
     if ($ch.Count -lt 2) {
-        Info 'Сейчас подключён один канал. Для двух каналов: кабель — в первый роутер, Wi-Fi — ко второму (с галочкой «Подключаться автоматически»), затем запусти скрипт снова.'
+        Info 'Сейчас подключён один канал. Для двух каналов: кабель - в первый роутер, Wi-Fi - ко второму (с галочкой «Подключаться автоматически»), затем запусти скрипт снова.'
         $global:dualLine = 'один канал'
     }
     elseif ($gwN -lt 2) {
-        Info 'Кабель и Wi-Fi подключены к одному и тому же роутеру: скорость не сложится (потолок — тариф). Wi-Fi остаётся запасным на случай проблем с кабелем.'
+        Info 'Кабель и Wi-Fi подключены к одному и тому же роутеру: скорость не сложится (потолок - тариф). Wi-Fi остаётся запасным на случай проблем с кабелем.'
         $global:dualLine = 'один роутер, Wi-Fi в запасе'
     }
     else {
@@ -4966,7 +4966,7 @@ elseif ($hasEth -and $hasWifi) {
             Info ("Канал '{0}' (роутер {1}): пинг {2} мс, джиттер {3} мс, потери {4}%, скорость {5}" -f $x.Name, $x.Gw, $pp.Avg, $pp.Jit, $pp.Loss, $(if ($sp -gt 0) { "$sp Мбит/с" } else { 'не измерена' }))
         }
         $ord = @($ch | Sort-Object Score)
-        # пинг почти одинаковый, а второй канал заметно быстрее — основным делаю более быстрый
+        # пинг почти одинаковый, а второй канал заметно быстрее - основным делаю более быстрый
         if ($ord[1].Score -lt 99999 -and ($ord[1].Score - $ord[0].Score) -le [math]::Max(5, $ord[0].Score * 0.15) -and $ord[1].Mbps -gt [math]::Max(1, $ord[0].Mbps) * 1.3) { $ord = @($ord[1], $ord[0]) + @($ord | Select-Object -Skip 2) }
         $pri = $ord[0]; $sec2 = $ord[1]
         if ($pri.Score -ge 99999) {
@@ -4974,7 +4974,7 @@ elseif ($hasEth -and $hasWifi) {
             $global:dualLine = 'оба канала без интернета'
         }
         else {
-            # --- 4. Основной канал: лучший для игр и Discord; второй — запасной ---
+            # --- 4. Основной канал: лучший для игр и Discord; второй - запасной ---
             $curTop = @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -AddressFamily IPv4 | Where-Object { @($ch | ForEach-Object { $_.A.ifIndex }) -contains $_.ifIndex } | Sort-Object { $_.RouteMetric + (Get-NetIPInterface -InterfaceIndex $_.ifIndex -AddressFamily IPv4).InterfaceMetric })[0]
             if ($curTop.ifIndex -ne $pri.A.ifIndex -or (Get-NetIPInterface -InterfaceIndex $pri.A.ifIndex -AddressFamily IPv4).InterfaceMetric -ne 10) {
                 MetricSet $pri.A 10
@@ -4982,7 +4982,7 @@ elseif ($hasEth -and $hasWifi) {
                 foreach ($x in ($ord | Select-Object -Skip 1)) { MetricSet $x.A $k; $k += 10 }
                 ipconfig /flushdns | Out-Null
                 Start-Sleep -Seconds 2; [void](VpnWait 30)
-                Opt ("Основной канал — '{0}' (пинг {1} мс), запасной — '{2}' (пинг {3} мс)" -f $pri.Name, $pri.Avg, $sec2.Name, $sec2.Avg)
+                Opt ("Основной канал - '{0}' (пинг {1} мс), запасной - '{2}' (пинг {3} мс)" -f $pri.Name, $pri.Avg, $sec2.Name, $sec2.Avg)
             }
             else { Pass "Основной канал уже лучший: '$($pri.Name)'" }
 
@@ -5064,7 +5064,7 @@ while ($true) {
                 $foXml = @"
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo><Author>YKYC NESTA</Author><Description>YKYCLIFY BETA — резерв канала: если основной канал без интернета при живом роутере, трафик переводится на второй канал и возвращается обратно. Удаляется командой YKYC_NESTA.bat undo.</Description></RegistrationInfo>
+  <RegistrationInfo><Author>YKYC NESTA</Author><Description>YKYCLIFY BETA - резерв канала: если основной канал без интернета при живом роутере, трафик переводится на второй канал и возвращается обратно. Удаляется командой YKYC_NESTA.bat undo.</Description></RegistrationInfo>
   <Triggers><BootTrigger><Enabled>true</Enabled><Delay>PT30S</Delay></BootTrigger></Triggers>
   <Principals><Principal id="Author"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals>
   <Settings>
@@ -5091,7 +5091,7 @@ while ($true) {
                 Start-ScheduledTask -TaskName $foTask
                 Start-Sleep -Seconds 2
                 if ("$((Get-ScheduledTask -TaskName $foTask).State)" -eq 'Running') {
-                    Opt "YKYCLIFY BETA: резерв включён — если интернет через '$($pri.Name)' пропадёт при живом роутере, за ~10 с трафик уйдёт на '$($sec2.Name)', а потом вернётся сам"
+                    Opt "YKYCLIFY BETA: резерв включён - если интернет через '$($pri.Name)' пропадёт при живом роутере, за ~10 с трафик уйдёт на '$($sec2.Name)', а потом вернётся сам"
                     Info "Журнал YKYCLIFY BETA: $foDir\failover.log · задача «$foTask» в Планировщике заданий"
                 }
                 else { Warn "Задача «$foTask» создана, но не запустилась. Журнал: $foDir\failover.log" }
@@ -5122,11 +5122,11 @@ while ($true) {
                 try { $sState = "$(((& $spd state | Out-String) | ConvertFrom-Json).state)" } catch {}
                 Opt ("YKYCLIFY BETA: склеивание через Speedify, режим «скорость», каналов в работе: {0}" -f $sN)
                 if ($sState -ne 'CONNECTED') { Advice 'Speedify установлен, но не подключён: каналы не склеиваются' 'Открой Speedify и нажми Connect. Скорость сложится для загрузок, Steam и видео; пинг в играх через Speedify обычно чуть выше, чем на лучшем канале напрямую.' }
-                else { Info 'Speedify подключён: загрузки идут по обоим каналам сразу. Пинг в играх через него обычно чуть выше, чем на лучшем канале напрямую — для соревновательных игр можно на время сессии отключать Speedify.' }
+                else { Info 'Speedify подключён: загрузки идут по обоим каналам сразу. Пинг в играх через него обычно чуть выше, чем на лучшем канале напрямую - для соревновательных игр можно на время сессии отключать Speedify.' }
                 $bond = $(if ($sState -eq 'CONNECTED') { 'Speedify' } else { 'Speedify (не подключён)' })
             }
             else {
-                Advice 'Склеивание скорости двух каналов не настроено: Windows сама использует только один канал за раз' 'Сложить скорость двух провайдеров можно двумя способами: 1) роутер с двумя входами (Dual-WAN, например TP-Link ER605 или MikroTik) — лучший вариант, пинг в играх не растёт; 2) программа Speedify на ПК — склеивает даже одну загрузку, но через свои серверы (пинг выше, полная скорость платная). Установи Speedify и запусти скрипт снова — он сам включит режим скорости для обоих каналов.'
+                Advice 'Склеивание скорости двух каналов не настроено: Windows сама использует только один канал за раз' 'Сложить скорость двух провайдеров можно двумя способами: 1) роутер с двумя входами (Dual-WAN, например TP-Link ER605 или MikroTik) - лучший вариант, пинг в играх не растёт; 2) программа Speedify на ПК - склеивает даже одну загрузку, но через свои серверы (пинг выше, полная скорость платная). Установи Speedify и запусти скрипт снова - он сам включит режим скорости для обоих каналов.'
             }
             $global:dualLine = ("основной {0} · резерв {1} · склейка: {2}" -f $pri.Name, $sec2.Name, $bond)
         }
@@ -5135,7 +5135,7 @@ while ($true) {
 
 # ---------------------------------------------------------------- 21б. ЗАДЕРЖКА ПОД НАГРУЗКОЙ
 Step 'Задержка под нагрузкой: лаги в голосе и играх при загрузке'
-# Bufferbloat: пока канал занят загрузкой, пинг у плохих роутеров растёт в разы — отсюда рывки голоса Discord и лаги Roblox,
+# Bufferbloat: пока канал занят загрузкой, пинг у плохих роутеров растёт в разы - отсюда рывки голоса Discord и лаги Roblox,
 # когда кто-то качает или смотрит видео. Меряю пинг в покое и под нагрузкой; только диагностика, настройки не меняются.
 $bbUrl = $global:speedUrl
 $bbHost = $null
@@ -5203,13 +5203,13 @@ else {
             Advice ("Сильные лаги при загрузке: задержка растёт на {0} мс под нагрузкой (bufferbloat)" -f $bbDelta) $tip
         }
         elseif ($bbDelta -ge $bbMid) {
-            Warn ("Задержка под нагрузкой растёт на {0} мс — заметно при голосе и играх, когда канал занят. Роутер с умной очередью (SQM/QoS) это уберёт." -f $bbDelta)
+            Warn ("Задержка под нагрузкой растёт на {0} мс - заметно при голосе и играх, когда канал занят. Роутер с умной очередью (SQM/QoS) это уберёт." -f $bbDelta)
             [void]$global:manual.Add(@('Задержка растёт под нагрузкой', 'Включи SQM / Smart Queue (fq_codel, CAKE) на роутере и ограничь скорость на ~90% от реальной.'))
             $global:found++
         }
         else { Pass ("Задержка под нагрузкой почти не растёт (+{0} мс): голос и игры не лагают при загрузках" -f [math]::Max(0, $bbDelta)) }
         Dbg "bufferbloat: idle med=$($bbIdle.Med) p95=$($bbIdle.P95) n=$($bbIdle.N); load med=$($bbLoad.Med) p95=$($bbLoad.P95) n=$($bbLoad.N); host=$bbHost; только входящая нагрузка"
-    } else { Info 'Не набралось достаточно ответов на пинг для оценки — тест под нагрузкой пропущен.' }
+    } else { Info 'Не набралось достаточно ответов на пинг для оценки - тест под нагрузкой пропущен.' }
 }
 # ---------------------------------------------------------------- 21. СТРАХОВКА
 Step 'Страховка: связь с интернетом и DNS после всех изменений'
@@ -5440,7 +5440,7 @@ function SiteHeal($f) {
     if ($poison) {
         $why = if ($sys.Count -eq 0) { 'DNS провайдера не отдаёт адрес сайта' }
                elseif ($sysReal.Count -eq 0) { "DNS отдаёт поддельный адрес ($($sys[0]))" }
-               else { "DNS отдаёт нерабочий адрес ($($sys[0])), настоящий — $($doh.Ips[0])" }
+               else { "DNS отдаёт нерабочий адрес ($($sys[0])), настоящий - $($doh.Ips[0])" }
         [void]$diag.Add($why)
         if (-not $inDomain) {
             foreach ($x in $ads) { DnsSet $x @('1.1.1.1', '8.8.8.8') }
@@ -5491,7 +5491,7 @@ function SiteHeal($f) {
         $pingOk = $false
         foreach ($x in @($cand | Select-Object -First 2)) { if ((PingTest $x 2).Loss -lt 100) { $pingOk = $true; break } }
         if ($pingOk) { [void]$diag.Add('сервер отвечает на ping, но порт 443 закрыт') } else { [void]$diag.Add('сервер не отвечает ни на ping, ни на порт 443') }
-        return (& $mk $false 0 '' $null ("Сайт недоступен по сетевому адресу: либо он сейчас лежит, либо провайдер блокирует его IP. Открой его с телефона по мобильной сети: если там работает, это блокировка по IP — поможет только VPN (zapret и GoodbyeDPI от неё не спасают)." + $(if ($global:crimea) { ' В Крыму часть зарубежных сервисов сама закрывает доступ (санкционные ограничения).' } else { '' })))
+        return (& $mk $false 0 '' $null ("Сайт недоступен по сетевому адресу: либо он сейчас лежит, либо провайдер блокирует его IP. Открой его с телефона по мобильной сети: если там работает, это блокировка по IP - поможет только VPN (zapret и GoodbyeDPI от неё не спасают)." + $(if ($global:crimea) { ' В Крыму часть зарубежных сервисов сама закрывает доступ (санкционные ограничения).' } else { '' })))
     }
 
     # --- 5. TLS: настоящее имя сайта против нейтрального на том же адресе ---
@@ -5624,10 +5624,10 @@ if ($failed.Count -gt 0) {
         if ($globalHow) { Fixed "Сайты снова открываются после: $globalHow" }
         else {
             FixFail 'Общая проблема с открытием сайтов не устранена'
-            $tip2 = if ($gKey -eq 'gw') { 'Роутер не отвечает: проверь кабель или подключение к Wi-Fi, перезагрузи роутер (выключи на 30 секунд). Если не поможет — обнови драйвер сетевого адаптера.' }
-                    elseif ($didReset) { 'Выполнен сброс сетевого стека: перезагрузи ПК и запусти скрипт ещё раз. Если не поможет — перезагрузи роутер, проверь антивирус/фаервол.' }
+            $tip2 = if ($gKey -eq 'gw') { 'Роутер не отвечает: проверь кабель или подключение к Wi-Fi, перезагрузи роутер (выключи на 30 секунд). Если не поможет - обнови драйвер сетевого адаптера.' }
+                    elseif ($didReset) { 'Выполнен сброс сетевого стека: перезагрузи ПК и запусти скрипт ещё раз. Если не поможет - перезагрузи роутер, проверь антивирус/фаервол.' }
                     elseif ($gKey -eq 'ip') { 'Роутер работает, а интернета за ним нет: перезагрузи роутер; если не поможет, проверь баланс и аварии у провайдера.' }
-                    else { 'Перезагрузи роутер, отключи VPN/прокси и сторонний антивирус на время проверки; если не поможет — свяжись с провайдером.' }
+                    else { 'Перезагрузи роутер, отключи VPN/прокси и сторонний антивирус на время проверки; если не поможет - свяжись с провайдером.' }
             [void]$global:manual.Add(@('Большинство сайтов не открывается', $tip2))
         }
     }

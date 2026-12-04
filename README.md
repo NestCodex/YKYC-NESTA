@@ -1,69 +1,63 @@
 # YKYC NESTA
 
-Скрипт для Windows, который приводит сетевые настройки в порядок: диагностирует интернет, исправляет типовые сбои и откатывает всё одной командой.
+A Windows script that checks your internet connection, fixes the most common network problems and can undo all of its changes.
 
-> ⚠️ Скрипт меняет сетевые настройки и отдельные параметры Windows (в том числе часть настроек Защитника Windows). Перед запуском он сохраняет резервную копию и журнал изменений. Запускайте его только если понимаете, что делаете.
+Run it when the connection is slow, sites don't open, games lag or voice chat cuts out.
 
-## Что делает
+## What it checks and fixes
 
-| Раздел | Что проверяет и исправляет |
-|---|---|
-| Диагностика до и после | пинг, потери пакетов, скорость, открытые порты, доступность сайтов |
-| Адаптеры | состояние, привязки, скорость и дуплекс, энергосбережение |
-| DNS | подмена несуществующих доменов, медленные серверы, подбор самого быстрого |
-| TCP/IP и MTU | оптимизация стека с проверкой результата и откатом, подбор размера пакета |
-| VPN | туннель, MTU туннеля, DNS, службы, защита от утечек |
-| Wi-Fi | канал, драйвер, питание, приоритет WMM |
-| NAT | тип NAT, двойной NAT, CGNAT, UPnP (игры, лобби, голос) |
-| IPv6 | зависания при открытии сайтов |
-| Системные службы | тип запуска и состояние сетевых служб |
-| Discord и Roblox | блокировки и фильтрация (DPI) |
-| Время и TLS | ошибки SSL в браузере |
-| Прокси и hosts | переменные окружения, системный прокси, файл hosts |
+- Ping, packet loss, speed and open ports, measured before and after the changes
+- Network adapters: state, bindings, link speed, power saving
+- DNS: fake redirects for non-existent domains, slow servers (it picks the fastest one)
+- TCP/IP and MTU, with a check of the result and rollback if it got worse
+- VPN: tunnel, MTU, DNS, services and leak protection
+- Wi-Fi: channel, driver, power mode, WMM priority
+- NAT type, double NAT, CGNAT and UPnP (games, lobbies, voice)
+- IPv6 hangs when opening sites
+- Windows network services and startup type
+- Discord and Roblox access (blocks and DPI filtering)
+- Time and TLS settings (SSL errors in the browser)
+- Proxy settings, environment variables and the hosts file
 
-## Требования
+## Requirements
 
-- Windows 10 или 11
-- права администратора (скрипт сам запросит их через UAC)
-- PowerShell 5.1 (есть в Windows по умолчанию)
+- Windows 10 or 11
+- Administrator rights (the script asks for them through UAC)
+- PowerShell 5.1, which comes with Windows
 
-## Запуск
+## How to run
 
-1. Скачайте `YKYC_NESTA.bat`.
-2. Запустите его двойным щелчком или через «Запуск от имени администратора».
-3. Дождитесь заставки и отчёта. Всё выполняется автоматически.
+1. Download `YKYC_NESTA.bat`.
+2. Double-click it, or right-click and choose "Run as administrator".
+3. Wait for the intro and the report. The rest runs on its own.
 
-Параметры запуска:
+Launch options:
 
-| Параметр | Что делает |
-|---|---|
-| `undo` | откатывает все изменения по журналам |
-| `crimea` | включает режим для Крыма (полезно, когда VPN скрывает реальный регион) |
+- `undo` rolls back all changes using the saved logs
+- `crimea` turns on the Crimea mode, useful when a VPN hides your real region
 
-Переменная окружения `YKYC_NOANIM=1` отключает заставку.
+Set `YKYC_NOANIM=1` to skip the intro.
 
-## Откат
+## Rolling back
 
 ```bat
 YKYC_NESTA.bat undo
 ```
 
-Журналы (`undo_*.json`) лежат в папке `YKYC_NESTA` на рабочем столе. После отката перезагрузите ПК.
+The logs (`undo_*.json`) are stored in a `YKYC_NESTA` folder on the desktop. Restart the PC after the rollback.
 
-## Заставка
+## Intro
 
-Заставка — глаз, нарисованный символами кода самого скрипта. Она открывается в отдельном полноэкранном окне, длится около 13 секунд. Любая клавиша или клик её пропускают. Если окно не открывается, скрипт выводит ту же заставку в консоли, а причину ошибки пишет в `%TEMP%\ykyc_intro_error.txt`.
+The intro is an eye drawn with the script's own code characters. It opens in a full-screen window and lasts about 13 seconds. Press any key or click to skip it. If the window can't open, the same intro is shown in the console, and the error goes to `%TEMP%\ykyc_intro_error.txt`.
 
-## Отчёт
+## Reports and backups
 
-После работы скрипт пишет отчёт `report_*.txt` и резервные копии `backup_*.txt` и `hosts_backup_*.txt` в ту же папку `YKYC_NESTA` на рабочем столе. Хранится по восемь последних файлов каждого вида.
+Each run writes a `report_*.txt` file and backups (`backup_*.txt`, `hosts_backup_*.txt`) into the same `YKYC_NESTA` folder. The script keeps the last eight files of each kind.
 
-## Безопасность
+## Before you run it
 
-- Скрипт открыт: весь код лежит в одном файле, его можно прочитать перед запуском.
-- Все изменения записываются в журнал, их можно откатить командой `undo`.
-- Не запускайте скрипт на чужом компьютере без разрешения владельца.
+The script changes network settings and some Windows options, including parts of Windows Defender. It saves a backup and a change log first, so everything can be reverted with `undo`. Read the script before running it, and don't run it on someone else's computer without their permission.
 
-## Лицензия
+## License
 
-Не указана. Используйте на свой страх и риск.
+Not specified. Use it at your own risk.

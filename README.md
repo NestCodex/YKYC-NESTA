@@ -6,10 +6,10 @@ Run it when the connection is slow, sites don't open, games lag or voice chat cu
 
 ## Versions
 
-This repository has two versions, one per branch:
+The repository has two versions of the script:
 
-- `main`: standard version, colour intro and output (tag `new-v1`)
-- `legacy`: Legacy version, green terminal style for the intro and output (tag `legacy-v1`)
+- `YKYC_NESTA.bat`: standard version, colour intro and colour output
+- `YKYC_NESTA_Legacy.bat`: Legacy version, green terminal style for the intro and output
 
 ## What it checks and fixes
 

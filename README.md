@@ -6,11 +6,10 @@ Run it when the connection is slow, sites don't open, games lag or voice chat cu
 
 ## Versions
 
-This branch (`new`) is the standard version. The intro is a smooth colour eye and the console output is coloured.
+This repository has two versions, one per branch:
 
-- `main`: Legacy, green phosphor style (tag `legacy-v1`)
-- `new`: standard version, colour intro and output (tag `new-v1`)
-
+- `main`: standard version, colour intro and output (tag `new-v1`)
+- `legacy`: Legacy version, green terminal style for the intro and output (tag `legacy-v1`)
 
 ## What it checks and fixes
 

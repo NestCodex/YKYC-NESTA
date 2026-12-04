@@ -2139,13 +2139,19 @@ public static class YkEye
 
     sealed class St
     {
-        public int cols, rows, cw, ch, bw, plen, scroll;
+        public int cols, rows, cw, ch, bw, bh, plen, pixShift;
         public int[] pix;
         public double[] PU, PV, RN, RN2;
         public byte[][] gl;
         public char[] pool;
         public double tau, cov, fade, cu, cv, z, gu, gv, rp, o, spT, beat;
     }
+
+    [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint period);
+    [DllImport("winmm.dll")] static extern uint timeEndPeriod(uint period);
+    [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
+    [DllImport("gdi32.dll")] static extern int GetDeviceCaps(IntPtr dc, int index);
 
     static int Cb(double v)
     {
@@ -2154,15 +2160,17 @@ public static class YkEye
         return (int)v;
     }
 
+    // Одна строка клеток. Прокрутка идёт по пикселям: каждый пиксель берёт
+    // строку символа из общей ленты, поэтому текст плывёт плавно, без скачков.
     static void Row(St s, int r)
     {
+        int ch = s.ch, cw = s.cw, bw = s.bw;
         for (int c = 0; c < s.cols; c++)
         {
             int i = r * s.cols + c;
-            int baseIdx = 1234 + (r + s.scroll) * s.cols + c;
-            char chr = s.pool[baseIdx % s.plen];
+            bool on = s.RN[i] <= s.cov;
             int bR = 0, bG = 0, bB = 0, fR = 0, fG = 0, fB = 0;
-            if (s.RN[i] <= s.cov)
+            if (on)
             {
                 double wu = s.cu + s.PU[i] / s.z;
                 double wv = s.cv + s.PV[i] / s.z;
@@ -2171,13 +2179,11 @@ public static class YkEye
                 double kk = (0.92 + 0.08 * s.RN2[i]) * s.fade;
                 dr *= kk; dg *= kk; dbl *= kk;
                 double tr = -1, tg = 0, tb = 0;
-                if (tag == 4) { chr = Heavy[(baseIdx * 7) % 10]; }
-                else if (tag == 3 && s.spT > 0.5 && s.RN2[i] > 0.95)
+                if (tag == 3 && s.spT > 0.5 && s.RN2[i] > 0.95)
                 {
                     double tw = 0.5 + 0.5 * Math.Sin(s.tau * 40.0 + s.RN[i] * 6.28);
                     double k4 = (0.35 + 0.65 * tw) * s.fade;
                     tr = 200 * k4; tg = 205 * k4; tb = 255 * k4;
-                    chr = StarCh[((int)(s.RN[i] * 50.0)) % 5];
                 }
                 if (tr < 0)
                 {
@@ -2186,31 +2192,35 @@ public static class YkEye
                     else
                     {
                         double add = 40 * s.fade;
-                        tr = Math.Min(255.0, dr * 1.25 + add); tg = Math.Min(255.0, dg * 1.25 + add); tb = Math.Min(255.0, dbl * 1.25 + add);
+                        tr = Math.Min(255.0, dr * 1.25 + add);
+                        tg = Math.Min(255.0, dg * 1.25 + add);
+                        tb = Math.Min(255.0, dbl * 1.25 + add);
                     }
                 }
                 bR = Cb(dr); bG = Cb(dg); bB = Cb(dbl);
                 fR = Cb(tr); fG = Cb(tg); fB = Cb(tb);
             }
-            int bgp = BLK | (bR << 16) | (bG << 8) | bB;
-            byte[] mm = s.gl[(int)chr];
-            int x0 = c * s.cw;
-            int y0 = r * s.ch;
-            for (int yy = 0; yy < s.ch; yy++)
+            int x0 = c * cw;
+            for (int yy = 0; yy < ch; yy++)
             {
-                int po = (y0 + yy) * s.bw + x0;
-                int mo = yy * s.cw;
-                for (int xx = 0; xx < s.cw; xx++)
+                long gy = (long)r * ch + yy + s.pixShift;
+                long cr = gy / ch;
+                int ly = (int)(gy % ch);
+                int po = (r * ch + yy) * bw + x0;
+                if (!on)
                 {
-                    int m = mm[mo + xx];
-                    if (m == 0) { s.pix[po + xx] = bgp; }
-                    else
-                    {
-                        int pr2 = bR + (fR - bR) * m / 255;
-                        int pg2 = bG + (fG - bG) * m / 255;
-                        int pb2 = bB + (fB - bB) * m / 255;
-                        s.pix[po + xx] = BLK | (pr2 << 16) | (pg2 << 8) | pb2;
-                    }
+                    for (int xx = 0; xx < cw; xx++) s.pix[po + xx] = BLK;
+                    continue;
+                }
+                long idx = (cr * s.cols + c) % s.plen;
+                byte[] mm = s.gl[s.pool[idx]];
+                for (int xx = 0; xx < cw; xx++)
+                {
+                    int m = mm[ly * cw + xx];
+                    int pr2 = bR + (fR - bR) * m / 255;
+                    int pg2 = bG + (fG - bG) * m / 255;
+                    int pb2 = bB + (fB - bB) * m / 255;
+                    s.pix[po + xx] = BLK | (pr2 << 16) | (pg2 << 8) | pb2;
                 }
             }
         }
@@ -2219,21 +2229,43 @@ public static class YkEye
     public static void RunWin(string code, double seconds, string title, string subtitle)
     {
         try { SetProcessDPIAware(); } catch (Exception) { }
+        try { timeBeginPeriod(1); } catch (Exception) { }
+        try { RunCore(code, seconds, title, subtitle); }
+        finally { try { timeEndPeriod(1); } catch (Exception) { } }
+    }
+
+    static void RunCore(string code, double seconds, string title, string subtitle)
+    {
         Rectangle scr = Screen.PrimaryScreen.Bounds;
         int sw0 = scr.Width;
         int sh0 = scr.Height;
-        double sc = 1.0;
-        if (sh0 > 1100) sc = 1100.0 / sh0;
+
+        // частота кадров: по частоте монитора, но в диапазоне 60..120
+        int hz = 60;
+        try
+        {
+            IntPtr dc = GetDC(IntPtr.Zero);
+            int v = GetDeviceCaps(dc, 116);
+            ReleaseDC(IntPtr.Zero, dc);
+            if (v > 1) hz = v;
+        }
+        catch (Exception) { }
+        int fps = Math.Min(120, Math.Max(60, hz));
+        int ovFps;
+        string fenv = Environment.GetEnvironmentVariable("YKYC_FPS");
+        if (int.TryParse(fenv, out ovFps) && ovFps >= 30 && ovFps <= 240) fps = ovFps;
+
+        // рабочее разрешение не больше 1080 по высоте, чтобы кадры успевали
+        double sc = sh0 > 1080 ? 1080.0 / sh0 : 1.0;
         int PW = (int)(sw0 * sc);
         int PH = (int)(sh0 * sc);
-        int cellH = Math.Max(8, PH / 96);
+        int cellH = Math.Max(8, PH / 90);
         int cellW = Math.Max(4, (int)Math.Round(cellH * 0.56));
         int cols = PW / cellW + 1;
         int rows = PH / cellH + 1;
         int bw = cols * cellW;
         int bh = rows * cellH;
 
-        // текст из кода этого же скрипта
         if (code == null) code = "";
         StringBuilder pb = new StringBuilder();
         bool lastSp = true;
@@ -2249,7 +2281,6 @@ public static class YkEye
         for (int k2 = 0; k2 < pb.Length; k2++) { if (pb[k2] != ' ') nb.Append(pb[k2]); }
         char[] poolNS = nb.ToString().ToCharArray();
 
-        // маски символов
         byte[][] gl = new byte[128][];
         FontFamily ff = null;
         try { ff = new FontFamily("Consolas"); } catch (Exception) { ff = FontFamily.GenericMonospace; }
@@ -2277,7 +2308,7 @@ public static class YkEye
         if (a < 0.5) a = 0.5;
         int N = cols * rows;
         St st = new St();
-        st.cols = cols; st.rows = rows; st.cw = cellW; st.ch = cellH; st.bw = bw;
+        st.cols = cols; st.rows = rows; st.cw = cellW; st.ch = cellH; st.bw = bw; st.bh = bh;
         st.pix = new int[bw * bh];
         st.PU = new double[N]; st.PV = new double[N]; st.RN = new double[N]; st.RN2 = new double[N];
         st.gl = gl; st.pool = poolNS; st.plen = poolNS.Length;
@@ -2324,7 +2355,11 @@ public static class YkEye
             try { Cursor.Hide(); } catch (Exception) { }
             g = frm.CreateGraphics();
             g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
-            g.InterpolationMode = (sc < 1.0) ? System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear : System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.Low;
+
+            double frameDur = 1.0 / fps;
+            double scrollPx = 120.0;
+            double next = 0;
             Stopwatch sw = Stopwatch.StartNew();
             while (!stop[0])
             {
@@ -2333,7 +2368,7 @@ public static class YkEye
                 double tau = el / seconds;
 
                 st.tau = tau;
-                st.scroll = (int)(el * 5.0);
+                st.pixShift = (int)Math.Floor(el * scrollPx);
                 st.fade = 1.0 - Ss(0.955, 1.0, tau);
                 st.cov = Ss(0.0, 0.06, tau);
                 double zs = Ss(0.34, 0.54, tau) - Ss(0.68, 0.80, tau);
@@ -2385,7 +2420,18 @@ public static class YkEye
 
                 g.DrawImage(bmp, dest, 0, 0, PW, PH, GraphicsUnit.Pixel);
                 Application.DoEvents();
-                while (sw.Elapsed.TotalSeconds - el < 0.0165) Thread.Sleep(1);
+
+                // ждём следующего кадра по расписанию; если отстали - не копим долг
+                next += frameDur;
+                double now = sw.Elapsed.TotalSeconds;
+                if (next < now) next = now + frameDur * 0.5;
+                while (!stop[0])
+                {
+                    double rem = next - sw.Elapsed.TotalSeconds;
+                    if (rem <= 0) break;
+                    if (rem > 0.002) Thread.Sleep(1);
+                    else Thread.SpinWait(30);
+                }
             }
         }
         finally

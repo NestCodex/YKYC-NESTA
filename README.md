@@ -4,6 +4,14 @@ A Windows script that checks your internet connection, fixes the most common net
 
 Run it when the connection is slow, sites don't open, games lag or voice chat cuts out.
 
+## Versions
+
+This branch (`new`) is the standard version. The intro is a smooth colour eye and the console output is coloured.
+
+- `main`: Legacy, green phosphor style (tag `legacy-v1`)
+- `new`: standard version, colour intro and output (tag `new-v1`)
+
+
 ## What it checks and fixes
 
 - Ping, packet loss, speed and open ports, measured before and after the changes
